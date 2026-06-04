@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportAI - Real-Time Features</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
+  <style>
+    body { padding-top: 80px; background: var(--bg-dark); }
+    .header {
+      max-width: 1200px; margin: 40px auto; padding: 0 40px;
+      text-align: center;
+    }
+    .header h1 {
+      font-family: 'Sora', sans-serif; font-size: 2.5rem; font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .header p { color: var(--text-muted); font-size: 1.1rem; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 50px;
+      background: rgba(46, 213, 115, 0.15); border: 1px solid rgba(46, 213, 115, 0.4);
+      font-size: 0.88rem; font-weight: 600; margin-bottom: 32px;
+    }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); }
+      50% { opacity: 0.5; box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); }
+    }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px;
+      max-width: 1200px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .feature-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px; transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px); box-shadow: 0 20px 50px rgba(108, 99, 255, 0.2);
+    }
+    .feature-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    }
+    .feature-icon {
+      font-size: 2.5rem; margin-bottom: 20px;
+    }
+    .feature-card h3 {
+      font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;
+      color: #fff;
+    }
+    .feature-card p {
+      color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .feature-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 50px;
+      background: rgba(108, 99, 255, 0.15); border: 1px solid rgba(108, 99, 255, 0.3);
+      color: var(--accent1); text-decoration: none; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .feature-link:hover {
+      background: rgba(108, 99, 255, 0.25); border-color: var(--accent1);
+      transform: translateY(-2px);
+    }
+    .feature-link svg {
+      width: 16px; height: 16px;
+    }
+    .quick-links {
+      max-width: 1200px; margin: 0 auto; padding: 0 40px 60px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px;
+    }
+    .quick-links h3 {
+      font-size: 1.2rem; font-weight: 700; margin-bottom: 20px;
+    }
+    .quick-links-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    }
+    .quick-link {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border); transition: all 0.2s;
+    }
+    .quick-link:hover {
+      background: rgba(108, 99, 255, 0.1); border-color: var(--accent1);
+    }
+    .quick-link-icon { font-size: 2rem; }
+    .quick-link-label { font-size: 0.88rem; color: var(--text); font-weight: 600; }
+    .start-server {
+      max-width: 1200px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .start-box {
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.1), rgba(0, 212, 255, 0.1));
+      border: 1px solid rgba(108, 99, 255, 0.3); border-radius: var(--radius);
+      padding: 32px; text-align: center;
+    }
+    .start-box h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; }
+    .start-btn {
+      display: inline-block; padding: 14px 28px; border-radius: 50px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; font-weight: 700; text-decoration: none; transition: transform 0.2s;
+      margin: 10px;
+    }
+    .start-btn:hover { transform: translateY(-2px); }
+    .code-block {
+      background: rgba(0, 0, 0, 0.3); padding: 16px; border-radius: 12px;
+      font-family: 'Sora', sans-serif; color: #a29bfe; margin-top: 20px;
+      font-size: 0.85rem; white-space: pre-wrap;
+    }
+    @media (max-width: 900px) {
+      .quick-links-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home"><span class="logo-icon">⚡</span><span class="logo-text">SupportAI</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/agents-dashboard">Agents</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="header">
+    <h1>Real-Time Features</h1>
+    <p>Live dashboards, real-time updates, instant notifications</p>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span>WebSocket Active</span>
+    </div>
+    <div style="margin-top: 20px;">
+      <a href="/home" class="start-btn">← Back to Main Site</a>
+      <a href="REALTIME_SETUP.md" class="start-btn" target="_blank">Documentation</a>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">👑</div>
+      <h3>CEO Dashboard</h3>
+      <p>Real-time monitoring of all agent activities with live mail inbox, high-priority alerts, and command center.</p>
+      <a href="/dashboard" class="feature-link">Open Dashboard
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <h3>Agent Mail System</h3>
+      <p>Live view of all 8 department agents with mail counts, status indicators, and command notifications.</p>
+      <a href="/agents-dashboard" class="feature-link">View Agents
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Live Metrics</h3>
+      <p>Real-time metrics including ticket counts, latency, accuracy, and category distribution with auto-updates.</p>
+      <a href="/metrics-view" class="feature-link">See Metrics
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Real-Time Classifier</h3>
+      <p>Live ticket classification with progress indicators, step-by-step processing visualization, and instant results.</p>
+      <a href="/classify-realtime" class="feature-link">Try Classifier
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <h3>Quick Access</h3>
+    <div class="quick-links-grid">
+      <a href="/dashboard" class="quick-link">
+        <span class="quick-link-icon">👑</span>
+        <span class="quick-link-label">CEO Dashboard</span>
+      </a>
+      <a href="/agents-dashboard" class="quick-link">
+        <span class="quick-link-icon">🤝</span>
+        <span class="quick-link-label">Agent System</span>
+      </a>
+      <a href="/metrics-view" class="quick-link">
+        <span class="quick-link-icon">📊</span>
+        <span class="quick-link-label">Live Metrics</span>
+      </a>
+      <a href="/classify-realtime" class="quick-link">
+        <span class="quick-link-icon">⚡</span>
+        <span class="quick-link-label">Classifier</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="start-server">
+    <div class="start-box">
+      <h3>🚀 Start Real-Time Server</h3>
+      <p>Open http://127.0.0.1:5001 to access real-time features</p>
+      
+      <div class="code-block">
+# Windows - Double-click:
+START_REALTIME.bat
+
+# Or manually:
+pip install -r requirements.txt
+python realtime_server.py
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" style="background: rgba(255,255,255,0.03); border-top: 1px solid var(--border); margin-top: 60px;">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">⚡</span>
+        <strong>SupportAI</strong>
+      </div>
+      <p class="footer-tagline">Real-time customer support automation.</p>
+      <div class="footer-links">
+        <a href="/home">Main Site</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="REALTIME_SETUP.md">Docs</a>
+      </div>
+      <p class="footer-copy">© 2026 SupportAI. Real-time features enabled.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

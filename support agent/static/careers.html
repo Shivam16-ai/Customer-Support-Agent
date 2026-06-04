@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Careers at SupportAI. Join our team and build the future of AI-powered support." />
+  <title>Careers - SupportAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <style>
+    body { padding-top: 80px; } /* offset for fixed navbar */
+    .join-section { margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════ NAVIGATION ════════════════════ -->
+  <nav class="navbar" id="navbar" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home" aria-label="SupportAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span class="logo-text">SupportAI</span>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/how-it-works">How It Works</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+        <li><a href="/careers" class="active">Careers</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════ JOIN SECTION ══════════════════════════ -->
+  <section class="join-section" id="join-section">
+    <div class="section-container">
+      <div class="join-grid">
+        <div class="join-image-wrap">
+          <img src="/static/team_photo.png" alt="Our amazing support team" class="join-photo" />
+          <div class="join-image-badge">
+            <span>🌟</span>
+            <div>
+              <strong>Top-Rated Team</strong>
+              <div>4.9 / 5 Employee Satisfaction</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="join-content">
+          <div class="section-tag">Join the Team</div>
+          <h2 class="section-title" style="text-align:left;">Work on the Future of Support</h2>
+          <p class="join-desc">
+            We're building the AI infrastructure that powers customer success at scale. Join a team that cares about craft, speed, and making real impact for thousands of customers every day.
+          </p>
+
+          <ul class="join-perks">
+            <li><span class="perk-icon">🚀</span><div><strong>Cutting-Edge Tech Stack</strong><p>Work with ML, FastAPI, real-time data pipelines and more.</p></div></li>
+            <li><span class="perk-icon">🌍</span><div><strong>Fully Remote Friendly</strong><p>Work from anywhere in the world, on your schedule.</p></div></li>
+            <li><span class="perk-icon">📈</span><div><strong>Grow Fast</strong><p>Clear career paths and learning budgets for every team member.</p></div></li>
+            <li><span class="perk-icon">🤝</span><div><strong>Collaborative Culture</strong><p>Flat hierarchy, open feedback, and a team that lifts each other up.</p></div></li>
+          </ul>
+
+          <button type="button" class="btn-primary join-cta" id="openApplyModal">
+            <span>Apply Now — We're Hiring</span>
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ APPLICATION MODAL ══════════════════════════ -->
+  <div class="modal-backdrop" id="applyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">💼</span>
+          <div>
+            <h2 id="modalTitle">Join the SupportAI Team</h2>
+            <p>Fill in the form below and we'll get back to you within 48 hours.</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeApplyModal" aria-label="Close">&times;</button>
+      </div>
+
+      <!-- Success State -->
+      <div class="modal-success" id="modalSuccess" style="display:none;">
+        <div class="success-anim">🎉</div>
+        <h3>Application Received!</h3>
+        <p>Thank you for applying. Our team will review your application and reach out within 48 hours.</p>
+        <button class="btn-primary" id="closeSuccessBtn" style="margin-top:24px;width:auto;padding:12px 32px;">Close</button>
+      </div>
+
+      <!-- Application Form -->
+      <form class="apply-form" id="applyForm" novalidate>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="applyName">Full Name <span class="req">*</span></label>
+            <input type="text" id="applyName" placeholder="e.g. Sarah Ahmed" required />
+          </div>
+          <div class="form-field">
+            <label for="applyEmail">Email Address <span class="req">*</span></label>
+            <input type="email" id="applyEmail" placeholder="you@email.com" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="applyPhone">Phone Number</label>
+            <input type="tel" id="applyPhone" placeholder="+92 300 0000000" />
+          </div>
+          <div class="form-field">
+            <label for="applyRole">Role Applying For <span class="req">*</span></label>
+            <select id="applyRole" required>
+              <option value="" disabled selected>Select a role…</option>
+              <option value="Support Agent">Support Agent</option>
+              <option value="ML Engineer">ML Engineer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="QA / Tester">QA / Tester</option>
+              <option value="Product Manager">Product Manager</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="applyExp">Years of Experience <span class="req">*</span></label>
+            <select id="applyExp" required>
+              <option value="" disabled selected>Select experience…</option>
+              <option value="0-1 years">0–1 years (Fresher)</option>
+              <option value="1-3 years">1–3 years</option>
+              <option value="3-5 years">3–5 years</option>
+              <option value="5-10 years">5–10 years</option>
+              <option value="10+ years">10+ years</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="applyPortfolio">Portfolio / LinkedIn URL</label>
+            <input type="url" id="applyPortfolio" placeholder="https://linkedin.com/in/yourname" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="applyCover">Why do you want to join SupportAI? <span class="req">*</span></label>
+          <textarea id="applyCover" rows="5" placeholder="Tell us about yourself, your motivation, and what you'd bring to the team…" required></textarea>
+          <div class="char-row"><span id="coverCount">0</span> / 800 characters</div>
+        </div>
+
+        <div class="form-field availability-row">
+          <label>Availability <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="availability" value="Full-Time" required /> Full-Time</label>
+            <label class="radio-opt"><input type="radio" name="availability" value="Part-Time" /> Part-Time</label>
+            <label class="radio-opt"><input type="radio" name="availability" value="Contract" /> Contract</label>
+            <label class="radio-opt"><input type="radio" name="availability" value="Internship" /> Internship</label>
+          </div>
+        </div>
+
+        <div id="applyFormError" class="form-error" style="display:none;"></div>
+
+        <button type="submit" class="apply-submit-btn" id="applySubmitBtn">
+          <span class="btn-text">🚀 Submit Application</span>
+          <span class="btn-loading" style="display:none;">
+            <span class="loading-dots"><span></span><span></span><span></span></span>
+            Submitting…
+          </span>
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">⚡</span>
+        <strong>SupportAI</strong>
+      </div>
+      <p class="footer-tagline">Intelligent ticket routing — powered by Machine Learning &amp; FastAPI.</p>
+      <div class="footer-links">
+        <a href="/home">Classify</a>
+        <a href="/how-it-works">How It Works</a>
+        <a href="/metrics-view">Metrics</a>
+        <a href="/careers">Careers</a>
+      </div>
+      <p class="footer-copy">© 2026 SupportAI. Built with ❤️ and ML.</p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js?v=5"></script>
+</body>
+</html>

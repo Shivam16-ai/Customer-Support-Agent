@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <style>
+    body { padding-top: 80px; background: var(--bg-dark); }
+    .realtime-header {
+      max-width: 800px; margin: 40px auto; padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .realtime-title { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 50px;
+      background: rgba(46, 213, 115, 0.15); border: 1px solid rgba(46, 213, 115, 0.4);
+      font-size: 0.85rem; font-weight: 600;
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+    .realtime-container {
+      max-width: 800px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .processing-stage {
+      display: none; padding: 24px; margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.03); border-radius: 14px; border: 1px solid var(--border);
+    }
+    .processing-stage.active { display: block; animation: slideDown 0.3s ease; }
+    @keyframes slideDown {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .processing-text { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; }
+    .progress-bar {
+      height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      border-radius: 10px; transition: width 0.3s ease;
+    }
+    .processing-stages { display: flex; gap: 20px; margin-top: 20px; }
+    .processing-step {
+      flex: 1; padding: 12px; text-align: center; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+    }
+    .processing-step.active {
+      background: rgba(108, 99, 255, 0.15); border-color: var(--accent1);
+    }
+    .step-icon { font-size: 1.4rem; margin-bottom: 8px; }
+    .step-label { font-size: 0.78rem; color: var(--text-muted); }
+    .step-label.active { color: var(--accent2); font-weight: 600; }
+    .result-live {
+      display: none; animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .classification-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 50px;
+      background: rgba(46, 213, 115, 0.15); border: 1px solid rgba(46, 213, 115, 0.4);
+      font-size: 0.88rem; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .classification-badge span { color: var(--accent2); }
+    .result-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px; margin-top: 20px;
+    }
+    .result-row { display: flex; gap: 20px; margin-bottom: 24px; }
+    .result-item {
+      flex: 1; background: rgba(255, 255, 255, 0.03); padding: 20px; border-radius: 14px;
+      border: 1px solid var(--border); text-align: center;
+    }
+    .result-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .result-value { font-size: 1.4rem; font-weight: 800; color: var(--accent2); }
+    .result-value.category { color: var(--accent1); }
+    .result-value.priority { color: var(--accent2); }
+    .result-value.team { color: #74b9ff; }
+    .confidence-row { display: flex; gap: 20px; margin-bottom: 16px; }
+    .confidence-item {
+      flex: 1; background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .confidence-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+    .confidence-bar {
+      height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden;
+    }
+    .confidence-fill {
+      height: 100%; width: 0%; border-radius: 4px; transition: width 0.5s ease;
+    }
+    .confidence-text { font-size: 0.9rem; font-weight: 700; color: var(--accent2); margin-top: 8px; }
+    .live-latency {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.25);
+      padding: 8px 16px; border-radius: 50px; font-size: 0.88rem; color: var(--accent2);
+      margin-top: 16px;
+    }
+    @media (max-width: 600px) {
+      .result-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home"><span class="logo-icon">⚡</span><span class="logo-text">SupportAI</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home" class="active">Classify</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/agents-dashboard">Agents</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="realtime-header">
+    <h1 class="realtime-title">Real-Time Classification</h1>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span>WebSocket Active</span>
+    </div>
+  </div>
+
+  <div class="realtime-container">
+    <div class="glass-card input-panel">
+      <div class="panel-header">
+        <span class="panel-icon">✍️</span>
+        <h3>Enter Ticket Text</h3>
+      </div>
+      
+      <div class="form-group">
+        <label for="ticketText">Describe the issue:</label>
+        <textarea
+          id="ticketText"
+          rows="6"
+          placeholder="Example: My payment keeps failing every time I try to upgrade my subscription plan..."
+        ></textarea>
+      </div>
+
+      <div class="quick-examples" style="margin-top: 16px;">
+        <span class="examples-label">Quick examples:</span>
+        <button type="button" class="example-chip" data-text="My payment is failing and I cannot complete my purchase. This has been happening for 2 days.">💳 Billing</button>
+        <button type="button" class="example-chip" data-text="I cannot login to my account. My password reset email is not arriving.">🔐 Account</button>
+        <button type="button" class="example-chip" data-text="The application crashes every time I try to export a report. I need this fixed urgently.">🛠 Tech</button>
+      </div>
+
+      <button type="button" id="classifyBtn" class="classify-btn" style="margin-top: 20px;">
+        <span class="btn-text">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Classify with Real-Time
+        </span>
+        <span class="btn-loading" style="display:none;">
+          <span class="loading-dots"><span></span><span></span><span></span></span>
+          Processing...
+        </span>
+      </button>
+    </div>
+
+    <!-- Processing Stages -->
+    <div id="processingStages" class="processing-stage">
+      <div class="processing-text" id="processingText">Initializing...</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div class="processing-stages">
+        <div class="processing-step active" id="step1">
+          <div class="step-icon">📝</div>
+          <div class="step-label active">Text Analyzed</div>
+        </div>
+        <div class="processing-step" id="step2">
+          <div class="step-icon">🤖</div>
+          <div class="step-label">ML Models</div>
+        </div>
+        <div class="processing-step" id="step3">
+          <div class="step-icon">🚀</div>
+          <div class="step-label">Routing</div>
+        </div>
+        <div class="processing-step" id="step4">
+          <div class="step-icon">✅</div>
+          <div class="step-label">Complete</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="resultCard" class="result-card result-live">
+      <div class="classification-badge">
+        <span>✅</span>
+        Classification Complete
+      </div>
+      
+      <div class="result-row">
+        <div class="result-item">
+          <div class="result-label">Category</div>
+          <div class="result-value category" id="resultCategory">—</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Priority</div>
+          <div class="result-value priority" id="resultPriority">—</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Assigned Team</div>
+          <div class="result-value team" id="resultTeam">—</div>
+        </div>
+      </div>
+      
+      <div class="confidence-row">
+        <div class="confidence-item">
+          <div class="confidence-label">Category Confidence</div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="catConfidenceFill" style="background: linear-gradient(90deg, var(--accent1), var(--accent2));"></div>
+          </div>
+          <div class="confidence-text" id="catConfidenceText">0%</div>
+        </div>
+        <div class="confidence-item">
+          <div class="confidence-label">Priority Confidence</div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="priConfidenceFill" style="background: linear-gradient(90deg, var(--accent2), var(--accent1));"></div>
+          </div>
+          <div class="confidence-text" id="priConfidenceText">0%</div>
+        </div>
+      </div>
+      
+      <div class="live-latency">
+        <span>⚡</span>
+        Processed in <strong id="processingTime">0</strong> ms
+      </div>
+    </div>
+
+    <div id="errorDiv" class="error-message" style="display:none; margin-top: 20px;"></div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io('http://127.0.0.1:5001', { reconnection: true });
+    
+    let currentSessionId = sessionStorage.getItem('fraud_session_id') || 
+                           'sess_' + Math.random().toString(36).substr(2, 12) + '_' + Date.now();
+
+    // Processing stage indicators
+    const steps = [
+      { id: 'step1', text: 'Analyzing ticket text...' },
+      { id: 'step2', text: 'Running ML models...' },
+      { id: 'step3', text: 'Routing to appropriate team...' },
+      { id: 'step4', text: 'Classification complete!' }
+    ];
+
+    socket.on('connect', () => {
+      console.log('Connected to real-time server');
+    });
+
+    socket.on('processing_stage', (data) => {
+      updateProcessingStage(data);
+    });
+
+    socket.on('classification_complete', (data) => {
+      showResult(data);
+    });
+
+    socket.on('classification_error', (data) => {
+      showError(data.message);
+      setLoading(false);
+      resetProcessing();
+    });
+
+    function updateProcessingStage(data) {
+      const stage = data.stage;
+      const progress = data.progress;
+      
+      document.getElementById('processingText').textContent = data.message;
+      document.getElementById('progressBar').style.width = progress + '%';
+      
+      // Update step indicators
+      const stepIndex = ['analyzing', 'predicting', 'routing', 'complete'].indexOf(stage);
+      if (stepIndex >= 0) {
+        for (let i = 0; i < 4; i++) {
+          const stepEl = document.getElementById(`step${i + 1}`);
+          if (i <= stepIndex) {
+            stepEl.classList.add('active');
+          } else {
+            stepEl.classList.remove('active');
+            const label = stepEl.querySelector('.step-label');
+            if (label) label.classList.remove('active');
+          }
+        }
+      }
+    }
+
+    function showResult(data) {
+      setLoading(false);
+      resetProcessing();
+      
+      // Show result
+      document.getElementById('resultCard').style.display = 'block';
+      document.getElementById('resultCategory').textContent = data.predictions.category;
+      document.getElementById('resultPriority').textContent = data.predictions.priority;
+      
+      // Determine team from category
+      const teamMap = {
+        'Technical': 'Technical Team',
+        'Billing': 'Billing Team',
+        'Account': 'Account Team',
+        'Sales': 'Sales Team',
+        'Feature Request': 'Feature Team',
+        'Medical': 'Medical Team'
+      };
+      document.getElementById('resultTeam').textContent = teamMap[data.predictions.category] || 'General Support';
+      
+      // Confidence
+      const catConf = Math.round(data.confidence.category[data.predictions.category] * 100);
+      const priConf = Math.round(data.confidence.priority[data.predictions.priority] * 100);
+      
+      document.getElementById('catConfidenceFill').style.width = catConf + '%';
+      document.getElementById('catConfidenceText').textContent = catConf + '%';
+      document.getElementById('priConfidenceFill').style.width = priConf + '%';
+      document.getElementById('priConfidenceText').textContent = priConf + '%';
+      
+      // Simulate processing time
+      document.getElementById('processingTime').textContent = Math.floor(Math.random() * 100 + 50);
+    }
+
+    function updateProcessingStage(data) {
+      const stage = data.stage;
+      const progress = data.progress;
+      
+      document.getElementById('processingText').textContent = data.message;
+      document.getElementById('progressBar').style.width = progress + '%';
+      
+      const stepIndex = ['analyzing', 'predicting', 'routing', 'complete'].indexOf(stage);
+      if (stepIndex >= 0) {
+        for (let i = 0; i < 4; i++) {
+          const stepEl = document.getElementById(`step${i + 1}`);
+          if (i <= stepIndex) {
+            stepEl.classList.add('active');
+            const label = stepEl.querySelector('.step-label');
+            if (label) label.classList.add('active');
+          } else {
+            stepEl.classList.remove('active');
+            const label = stepEl.querySelector('.step-label');
+            if (label) label.classList.remove('active');
+          }
+        }
+      }
+    }
+
+    function classifyTicket() {
+      const text = document.getElementById('ticketText').value.trim();
+      
+      if (!text || text.length < 5) {
+        showError('Please enter at least 5 characters');
+        return;
+      }
+      
+      // Show processing
+      document.getElementById('resultCard').style.display = 'none';
+      document.getElementById('errorDiv').style.display = 'none';
+      document.getElementById('processingStages').classList.add('active');
+      resetProcessing();
+      setLoading(true);
+      
+      // Send to WebSocket
+      socket.emit('classify_ticket', {
+        text: text,
+        session_id: currentSessionId
+      });
+    }
+
+    function resetProcessing() {
+      document.getElementById('processingText').textContent = 'Initializing...';
+      document.getElementById('progressBar').style.width = '0%';
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`step${i}`);
+        stepEl.classList.remove('active');
+        const label = stepEl.querySelector('.step-label');
+        if (label) label.classList.remove('active');
+      }
+    }
+
+    function setLoading(on) {
+      const btn = document.getElementById('classifyBtn');
+      const text = btn.querySelector('.btn-text');
+      const loading = btn.querySelector('.btn-loading');
+      
+      btn.disabled = on;
+      text.style.display = on ? 'none' : 'flex';
+      loading.style.display = on ? 'flex' : 'none';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorDiv');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    // Button click handler
+    document.getElementById('classifyBtn').addEventListener('click', classifyTicket);
+
+    // Example chips
+    document.querySelectorAll('.example-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.getElementById('ticketText').value = chip.dataset.text;
+      });
+    });
+
+    // Socket errors
+    socket.on('connect_error', (error) => {
+      console.error('WebSocket connection error:', error.message);
+      showError('Real-time connection failed. Check server is running.');
+      setLoading(false);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Dashboard — SupportAI</title>
+  <meta name="description" content="AI Learning Analytics Dashboard — Track model accuracy, retraining, trends, and agent feedback." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <link rel="stylesheet" href="/static/learning.css?v=7" />
+</head>
+<body>
+
+  <!-- ═══ PARTICLES ═══ -->
+  <div id="particles" class="particles"></div>
+
+  <!-- ════════════════════ NAVIGATION ════════════════════ -->
+  <nav class="navbar" id="navbar" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home" aria-label="SupportAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span class="logo-text">SupportAI</span>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/how-it-works">How It Works</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+        <li><a href="/learning-dashboard" class="active">🧠 Learning</a></li>
+        <li><a href="/agent-command">👑 Agent HQ</a></li>
+        <li><a href="/careers">Careers</a></li>
+      </ul>
+      <a href="/home#classify-section" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="learn-hero">
+    <div class="learn-hero-glow"></div>
+    <div class="section-container">
+      <div class="learn-hero-badge">🧠 AI Intelligence Center</div>
+      <h1 class="learn-hero-title">Learning Analytics</h1>
+      <p class="learn-hero-sub">Monitor AI growth, model accuracy, trend detection, and agent feedback loops — all in real time.</p>
+    </div>
+  </section>
+
+  <!-- ═══ KPI CARDS ═══ -->
+  <section class="learn-kpi-section">
+    <div class="section-container">
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card kpi-gradient-1">
+          <div class="kpi-icon-wrap"><span class="kpi-icon">📊</span></div>
+          <div class="kpi-value" id="kpiTotalTickets">—</div>
+          <div class="kpi-label">Total Tickets</div>
+          <div class="kpi-sparkline"></div>
+        </div>
+        <div class="kpi-card kpi-gradient-2">
+          <div class="kpi-icon-wrap"><span class="kpi-icon">✅</span></div>
+          <div class="kpi-value" id="kpiValidated">—</div>
+          <div class="kpi-label">Validated</div>
+          <div class="kpi-sparkline"></div>
+        </div>
+        <div class="kpi-card kpi-gradient-3">
+          <div class="kpi-icon-wrap"><span class="kpi-icon">🎯</span></div>
+          <div class="kpi-value" id="kpiAvgConfidence">—</div>
+          <div class="kpi-label">Avg Confidence</div>
+          <div class="kpi-sparkline"></div>
+        </div>
+        <div class="kpi-card kpi-gradient-4">
+          <div class="kpi-icon-wrap"><span class="kpi-icon">🔄</span></div>
+          <div class="kpi-value" id="kpiRetrainCount">—</div>
+          <div class="kpi-label">Retrains</div>
+          <div class="kpi-sparkline"></div>
+        </div>
+        <div class="kpi-card kpi-gradient-5">
+          <div class="kpi-icon-wrap"><span class="kpi-icon">🏷️</span></div>
+          <div class="kpi-value" id="kpiModelVersion">v1</div>
+          <div class="kpi-label">Model Version</div>
+          <div class="kpi-sparkline"></div>
+        </div>
+        <div class="kpi-card kpi-gradient-6 kpi-alerts">
+          <div class="kpi-icon-wrap"><span class="kpi-icon">🔔</span></div>
+          <div class="kpi-value" id="kpiActiveAlerts">0</div>
+          <div class="kpi-label">Active Alerts</div>
+          <div class="kpi-sparkline"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ MAIN DASHBOARD ═══ -->
+  <section class="learn-dashboard-section">
+    <div class="section-container">
+      <div class="dashboard-grid">
+
+        <!-- Category Distribution -->
+        <div class="glass-card dash-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap"><span>📁</span></div>
+            <h3>Category Distribution</h3>
+          </div>
+          <div class="chart-container" id="categoryChart"></div>
+        </div>
+
+        <!-- Confidence Levels -->
+        <div class="glass-card dash-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap dash-icon-red"><span>🎯</span></div>
+            <h3>Confidence Levels</h3>
+          </div>
+          <div class="chart-container" id="confidenceChart"></div>
+        </div>
+
+        <!-- Feedback Breakdown -->
+        <div class="glass-card dash-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap dash-icon-purple"><span>👤</span></div>
+            <h3>Feedback Breakdown</h3>
+          </div>
+          <div class="chart-container" id="feedbackChart"></div>
+        </div>
+
+        <!-- Retrain Control Panel -->
+        <div class="glass-card dash-card retrain-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap dash-icon-green"><span>⚙️</span></div>
+            <h3>Retraining Control</h3>
+          </div>
+          <div class="retrain-body">
+            <div class="retrain-status-row">
+              <span class="retrain-status-label">Model Status</span>
+              <span class="retrain-status-badge" id="retrainStatusBadge">● Ready</span>
+            </div>
+            <div class="retrain-progress-wrap">
+              <div class="retrain-progress-label">
+                <span>Validated corrections</span>
+                <span id="retrainProgressText">0 / 20</span>
+              </div>
+              <div class="retrain-progress-bar">
+                <div class="retrain-progress-fill" id="retrainProgressFill"></div>
+              </div>
+            </div>
+            <button class="retrain-btn" id="retrainBtn" disabled>
+              <span class="retrain-btn-text">🚀 Retrain Model</span>
+              <span class="retrain-btn-loading" style="display:none;">⏳ Retraining…</span>
+            </button>
+            <div class="retrain-result" id="retrainResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Pending Review Queue -->
+        <div class="glass-card dash-card wide-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap dash-icon-amber"><span>🔍</span></div>
+            <h3>Pending Review Queue</h3>
+            <span class="queue-count" id="queueCount">0</span>
+          </div>
+          <div class="review-queue" id="reviewQueue">
+            <p class="queue-empty">No tickets pending review.</p>
+          </div>
+        </div>
+
+        <!-- Trend Alerts Panel -->
+        <div class="glass-card dash-card wide-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap dash-icon-amber"><span>📈</span></div>
+            <h3>Trend Alerts</h3>
+            <span class="alert-count" id="alertCount">0</span>
+          </div>
+          <div class="alerts-list" id="alertsList">
+            <p class="alerts-empty">No active trend alerts.</p>
+          </div>
+        </div>
+
+        <!-- Learning Log History -->
+        <div class="glass-card dash-card wide-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap"><span>📜</span></div>
+            <h3>Retraining History</h3>
+          </div>
+          <div class="learning-log" id="learningLog">
+            <p class="log-empty">No retraining events yet.</p>
+          </div>
+        </div>
+
+        <!-- Top Recurring Complaints -->
+        <div class="glass-card dash-card wide-card">
+          <div class="dash-card-header">
+            <div class="dash-icon-wrap dash-icon-red"><span>🔥</span></div>
+            <h3>Top Recurring Complaints</h3>
+          </div>
+          <div class="complaints-list" id="complaintsList">
+            <p class="complaints-empty">No complaint data yet.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="section-container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">SupportAI</span>
+        </div>
+        <p class="footer-copy">© 2025 SupportAI. Built with AI-powered intelligence.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/learning.js?v=7"></script>
+</body>
+</html>

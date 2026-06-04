@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEO Dashboard - Real-Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <style>
+    body { padding-top: 80px; background: var(--bg-dark); }
+    .dashboard-header {
+      max-width: 1200px; margin: 40px auto; padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .dashboard-title { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; }
+    .dashboard-actions a {
+      padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s; margin-left: 8px;
+    }
+    .dashboard-actions a:hover { border-color: var(--accent1); background: rgba(108, 99, 255, 0.1); }
+    .dashboard-status {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 16px; border-radius: 50px; background: rgba(46, 213, 115, 0.15);
+      border: 1px solid rgba(46, 213, 115, 0.4);
+    }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent2);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); }
+      50% { opacity: 0.5; box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); }
+    }
+    .dashboard-grid {
+      display: grid; grid-template-columns: 2fr 1fr; gap: 28px;
+      max-width: 1200px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .dashboard-section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; backdrop-filter: blur(20px);
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .section-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .section-title span { font-size: 1.4rem; }
+    .agent-report {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 16px; margin-bottom: 12px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--accent1);
+      transition: all 0.3s;
+    }
+    .agent-report:hover { background: rgba(255, 255, 255, 0.05); transform: translateX(4px); }
+    .agent-report.high-priority { border-left-color: var(--accent3); }
+    .agent-report.completed { border-left-color: var(--accent2); }
+    .agent-emoji { font-size: 2rem; flex-shrink: 0; }
+    .agent-info { flex: 1; }
+    .agent-meta { display: flex; gap: 12px; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+    .agent-priority { padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .priority-high { background: rgba(255, 107, 107, 0.2); color: var(--accent3); }
+    .priority-medium { background: rgba(255, 165, 2, 0.2); color: var(--accent2); }
+    .priority-low { background: rgba(46, 213, 115, 0.2); color: var(--accent2); }
+    .agent-response { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 8px; }
+    .agent-action { font-size: 0.82rem; color: var(--accent1); font-weight: 600; }
+    .mail-item {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; margin-bottom: 8px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+    }
+    .mail-header { display: flex; justify-content: space-between; align-items: center; }
+    .mail-sender { font-weight: 600; color: var(--text); }
+    .mail-time { font-size: 0.75rem; color: var(--text-muted); }
+    .mail-subject { font-size: 0.9rem; color: var(--accent2); font-weight: 500; }
+    .mail-body { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+    .command-input {
+      width: 100%; padding: 12px; margin-top: 16px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.88rem;
+    }
+    .command-input:focus { outline: none; border-color: var(--accent1); }
+    .send-command-btn {
+      margin-top: 12px; width: 100%; padding: 10px;
+      border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; font-weight: 600; transition: transform 0.2s;
+    }
+    .send-command-btn:hover { transform: translateY(-2px); }
+    .alert-banner {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px; margin-bottom: 20px; border-radius: 14px;
+      background: rgba(255, 71, 87, 0.15); border: 1px solid rgba(255, 71, 87, 0.3);
+      animation: slideDown 0.4s ease;
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .alert-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .alert-content { flex: 1; }
+    .alert-text { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+    .alert-time { font-size: 0.75rem; color: var(--text-muted); }
+    .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03); padding: 20px; border-radius: 16px;
+      text-align: center; border: 1px solid var(--border);
+    }
+    .metric-value { font-size: 1.8rem; font-weight: 800; font-family: 'Sora', sans-serif; color: var(--accent2); }
+    .metric-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+    @media (max-width: 900px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home"><span class="logo-icon">⚡</span><span class="logo-text">SupportAI</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/agents-dashboard">Agents</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">👑 CEO Dashboard</h1>
+    <div class="dashboard-status">
+      <div class="status-dot"></div>
+      <span>Live Real-Time</span>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- LEFT: AGENT MAIL INBOX -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h3 class="section-title"><span>✉️</span> Agent Mail Inbox</h3>
+        <div class="dashboard-actions">
+          <a href="/ceo_send_all.html">📧 Send to All</a>
+          <span id="mailCount" style="font-size: 0.85rem; color: var(--accent2);">0 mails</span>
+        </div>
+      </div>
+      <div id="inboxContainer">
+        <!-- Agent reports appear here -->
+      </div>
+    </div>
+
+    <!-- RIGHT: CEO COMMAND CENTER -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h3 class="section-title"><span>🚀</span> CEO Command Center</h3>
+        <button class="send-command-btn" onclick="sendTestCommand()">Test Command</button>
+      </div>
+
+      <!-- Live Alerts -->
+      <div id="alertContainer"></div>
+
+      <!-- Quick Metrics -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-value" id="activeAgents">8</div>
+          <div class="metric-label">Active Agents</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="highPriority">0</div>
+          <div class="metric-label">High Priority</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="pendingReview">0</div>
+          <div class="metric-label">Pending Review</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="systemHealth">100%</div>
+          <div class="metric-label">System Health</div>
+        </div>
+      </div>
+
+      <!-- Command Form -->
+      <div class="command-section" style="margin-top: 24px;">
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px;">Send Command to Agent</label>
+        <select id="commandTarget" class="command-input" style="margin-bottom: 12px;">
+          <option value="Developer Agent">Developer Agent</option>
+          <option value="Finance Agent">Finance Agent</option>
+          <option value="HR Agent">HR Agent</option>
+          <option value="Marketing Agent">Marketing Agent</option>
+          <option value="Operations Agent">Operations Agent</option>
+          <option value="Customer Support Agent">Customer Support Agent</option>
+          <option value="Security & Fraud Agent">Security & Fraud Agent</option>
+          <option value="AI Learning Agent">AI Learning Agent</option>
+        </select>
+        <input type="text" id="commandText" class="command-input" placeholder="Enter command..." />
+        <select id="commandPriority" class="command-input" style="margin-bottom: 12px;">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <button class="send-command-btn" onclick="sendCommand()">Send Command</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCKET.IO -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    // Connect to WebSocket
+    const socket = io('http://127.0.0.1:5001', {
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000
+    });
+
+    // Dashboard events
+    socket.on('connect', () => {
+      console.log('Connected to real-time server');
+      socket.emit('join_dashboard');
+    });
+
+    socket.on('dashboard_joined', (data) => {
+      console.log('Joined dashboard:', data.message);
+    });
+
+    // Live alerts
+    socket.on('live_alert', (data) => {
+      showAlert(data);
+    });
+
+    // Dashboard updates
+    socket.on('dashboard_update', (data) => {
+      if (data.type === 'new_mail') {
+        renderMailInbox(data.data);
+        updateMetrics(data.data);
+      }
+    });
+
+    // Command responses
+    socket.on('command_sent', (data) => {
+      console.log('Command sent:', data);
+    });
+
+    function showAlert(alertData) {
+      const container = document.getElementById('alertContainer');
+      const alertEl = document.createElement('div');
+      alertEl.className = 'alert-banner';
+      alertEl.innerHTML = `
+        <div class="alert-icon">🚨</div>
+        <div class="alert-content">
+          <div class="alert-text">High Priority Ticket: ${alertData.category} (${alertData.priority})</div>
+          <div class="alert-time">${new Date(alertData.timestamp).toLocaleTimeString()}</div>
+        </div>
+      `;
+      container.appendChild(alertEl);
+      
+      // Auto-remove after 10 seconds
+      setTimeout(() => {
+        alertEl.style.opacity = '0';
+        setTimeout(() => alertEl.remove(), 300);
+      }, 10000);
+    }
+
+    function renderMailInbox(inboxData) {
+      const container = document.getElementById('inboxContainer');
+      const mails = inboxData.get('mails', []);
+      document.getElementById('mailCount').textContent = `${mails.length} mails`;
+      
+      // Clear and re-render
+      container.innerHTML = '';
+      
+      mails.forEach(mail => {
+        const priorityClass = mail.priority === 'High' ? 'high-priority' : 
+                              mail.priority === 'Medium' ? 'medium-priority' : 'low-priority';
+        const priorityBadge = `<span class="agent-priority ${priorityClass}">${mail.priority}</span>`;
+        
+        const mailEl = document.createElement('div');
+        mailEl.className = `agent-report ${mail.work_completed ? 'completed' : ''}`;
+        mailEl.innerHTML = `
+          <div class="agent-emoji">${mail.sender.replace(' Agent', '').replace(' & ', ' & ')}</div>
+          <div class="agent-info">
+            <div class="agent-meta">
+              <span>${mail.sender}</span>
+              ${priorityBadge}
+              <span>${new Date(mail.timestamp).toLocaleTimeString()}</span>
+            </div>
+            <div class="agent-response">${mail.subject}</div>
+            <div class="agent-action">${mail.task_description || mail.recommendations || 'No action required'}</div>
+          </div>
+        `;
+        container.appendChild(mailEl);
+      });
+    }
+
+    function updateMetrics(inboxData) {
+      const mails = inboxData.get('mails', []);
+      let highPriority = 0;
+      
+      mails.forEach(mail => {
+        if (mail.priority === 'High') highPriority++;
+      });
+      
+      document.getElementById('highPriority').textContent = highPriority;
+      document.getElementById('pendingReview').textContent = mails.filter(m => !m.work_verified).length;
+    }
+
+    function sendCommand() {
+      const target = document.getElementById('commandTarget').value;
+      const command = document.getElementById('commandText').value;
+      const priority = document.getElementById('commandPriority').value;
+      
+      if (!command.trim()) {
+        alert('Please enter a command');
+        return;
+      }
+      
+      socket.emit('send_agent_command', {
+        target_agent: target,
+        command: command,
+        priority: priority
+      });
+      
+      // Clear input
+      document.getElementById('commandText').value = '';
+    }
+
+    function sendTestCommand() {
+      socket.emit('send_agent_command', {
+        target_agent: 'Developer Agent',
+        command: 'CHECK SYSTEM HEALTH\nMonitor latency and ML pipeline performance.\nReport status immediately.',
+        priority: 'High'
+      });
+    }
+
+    // Socket error handler
+    socket.on('connect_error', (error) => {
+      console.error('Connection error:', error.message);
+    });
+
+    socket.on('disconnect', () => {
+      console.log('Disconnected from server');
+    });
+  </script>
+</body>
+</html>

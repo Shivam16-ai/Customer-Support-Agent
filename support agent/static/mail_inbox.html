@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO Agent Mail Inbox - Multi-Agent System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px 25px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+            background: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: transparent;
+            color: #666;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            margin-bottom: -15px;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+            transform: none;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .mails-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .mail-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .mail-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .mail-card.high-priority {
+            border-left: 5px solid #dc3545;
+        }
+
+        .mail-card.medium-priority {
+            border-left: 5px solid #ff9800;
+        }
+
+        .mail-card.low-priority {
+            border-left: 5px solid #28a745;
+        }
+
+        .mail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .mail-sender {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .mail-priority {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #dc3545;
+            color: white;
+        }
+
+        .priority-medium {
+            background: #ff9800;
+            color: white;
+        }
+
+        .priority-low {
+            background: #28a745;
+            color: white;
+        }
+
+        .mail-subject {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .mail-body {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mail-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            padding-top: 10px;
+        }
+
+        .mail-status {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-received {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .mail-detail {
+            margin-bottom: 20px;
+        }
+
+        .mail-detail-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .mail-detail-value {
+            color: #333;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .ceo-response {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .ceo-response-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .ceo-response-content {
+            font-size: 14px;
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .mails-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-stats {
+                flex-direction: column;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>👑 CEO Agent Mail Inbox</h1>
+                <p style="color: #666; margin-top: 5px;">Multi-Agent Communication System</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Total Mails</div>
+                    <div class="stat-value" id="total-mails">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Unread</div>
+                    <div class="stat-value" id="unread-mails">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">High Priority</div>
+                    <div class="stat-value" id="high-priority-mails">0</div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button onclick="loadMails()">🔄 Refresh</button>
+                <button onclick="runAgentCycle()">🚀 Run Agent Cycle</button>
+                <button onclick="clearAllMails()">🗑️ Clear All</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('agent-mails')">📬 Agent Mails (Incoming)</button>
+            <button class="tab-btn" onclick="switchTab('ceo-commands')">👑 CEO Commands (Outgoing)</button>
+        </div>
+
+        <div id="agent-mails" class="tab-content active">
+            <div class="mails-container" id="agent-mails-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading mails...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="ceo-commands" class="tab-content">
+            <div class="mails-container" id="ceo-commands-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading CEO commands...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for detailed mail view -->
+    <div id="mailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-subject">Mail Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // Load mails on page load
+        document.addEventListener('DOMContentLoaded', loadMails);
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+
+            if (tabName === 'ceo-commands') {
+                loadCEOCommands();
+            }
+        }
+
+        async function loadMails() {
+            try {
+                const response = await fetch('/api/mail/inbox');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayAgentMails(data.inbox);
+                    updateStats(data.inbox);
+                } else {
+                    displayError('Failed to load mails');
+                }
+            } catch (error) {
+                console.error('Error loading mails:', error);
+                displayError('Error loading mails: ' + error.message);
+            }
+        }
+
+        async function loadCEOCommands() {
+            try {
+                const response = await fetch('/api/mail/sent');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayCEOCommands(data.sent_mails);
+                } else {
+                    displayError('Failed to load CEO commands');
+                }
+            } catch (error) {
+                console.error('Error loading CEO commands:', error);
+                displayError('Error loading CEO commands: ' + error.message);
+            }
+        }
+
+        function displayAgentMails(inbox) {
+            const container = document.getElementById('agent-mails-container');
+            const mails = inbox.mails || [];
+
+            if (mails.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1;">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <h3>No mails yet</h3>
+                            <p>Agents haven't sent any mails to the CEO Agent yet.</p>
+                            <button style="margin-top: 20px;" onclick="runAgentCycle()">🚀 Run Agent Cycle Now</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = mails.map(mail => `
+                <div class="mail-card ${mail.priority.toLowerCase()}-priority" onclick="showMailDetail('${mail.mail_id}')">
+                    <div class="mail-header">
+                        <div class="mail-sender">${getAgentEmoji(mail.sender)} ${mail.sender}</div>
+                        <span class="mail-priority priority-${mail.priority.toLowerCase()}">${mail.priority}</span>
+                    </div>
+                    <div class="mail-subject">${mail.subject || 'No Subject'}</div>
+                    <div class="mail-body">${truncateText(mail.body || '', 100)}</div>
+                    <div class="mail-footer">
+                        <span class="mail-status status-${mail.status}">${capitalize(mail.status)}</span>
+                        <span>${formatDate(mail.timestamp)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayCEOCommands(commands) {
+            const container = document.getElementById('ceo-commands-container');
+
+            if (commands.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1;">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <h3>No commands sent yet</h3>
+                            <p>CEO Agent hasn't sent any control commands yet.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = commands.map(cmd => `
+                <div class="mail-card ${cmd.priority.toLowerCase()}-priority">
+                    <div class="mail-header">
+                        <div class="mail-sender">👑 CEO Agent → ${cmd.recipient || 'Unknown'}</div>
+                        <span class="mail-priority priority-${cmd.priority.toLowerCase()}">${cmd.priority}</span>
+                    </div>
+                    <div class="mail-subject">${cmd.subject || 'Executive Command'}</div>
+                    <div class="mail-body">${truncateText(cmd.body || '', 100)}</div>
+                    <div class="mail-footer">
+                        <span class="mail-status status-${cmd.status}">${capitalize(cmd.status)}</span>
+                        <span>${formatDate(cmd.timestamp)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats(inbox) {
+            const mails = inbox.mails || [];
+            document.getElementById('total-mails').textContent = mails.length;
+            document.getElementById('unread-mails').textContent = inbox.unread_mails || 0;
+            document.getElementById('high-priority-mails').textContent = inbox.high_priority_count || 0;
+        }
+
+        function showMailDetail(mailId) {
+            const container = document.getElementById('agent-mails-container');
+            const mailCards = container.querySelectorAll('.mail-card');
+
+            for (let card of mailCards) {
+                if (card.onclick.toString().includes(mailId)) {
+                    // Get mail details from the card
+                    const sender = card.querySelector('.mail-sender').textContent.replace(/[🀀-🯿]/g, '').trim();
+                    const subject = card.querySelector('.mail-subject').textContent;
+                    const body = card.querySelector('.mail-body').textContent;
+                    const priority = card.className.split('-priority')[0].split(' ').pop();
+                    const status = card.querySelector('.mail-status').textContent;
+
+                    const modalBody = document.getElementById('modal-body');
+                    modalBody.innerHTML = `
+                        <div class="mail-detail">
+                            <div class="mail-detail-label">From</div>
+                            <div class="mail-detail-value">${sender}</div>
+                        </div>
+                        <div class="mail-detail">
+                            <div class="mail-detail-label">Subject</div>
+                            <div class="mail-detail-value">${subject}</div>
+                        </div>
+                        <div class="mail-detail">
+                            <div class="mail-detail-label">Priority</div>
+                            <div class="mail-detail-value">${capitalize(priority)}</div>
+                        </div>
+                        <div class="mail-detail">
+                            <div class="mail-detail-label">Status</div>
+                            <div class="mail-detail-value">${status}</div>
+                        </div>
+                        <div class="mail-detail">
+                            <div class="mail-detail-label">Message</div>
+                            <div class="mail-detail-value">${body}</div>
+                        </div>
+                        <div class="ceo-response">
+                            <div class="ceo-response-label">👑 CEO Agent Response:</div>
+                            <div class="ceo-response-content">
+                                Task has been processed and queued for execution. All recommendations from ${sender} will be implemented in the next operational cycle.
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="closeModal()">Close</button>
+                            <button onclick="verifyCEOApproval('${mailId}')">✓ Approve</button>
+                        </div>
+                    `;
+
+                    document.getElementById('mailModal').style.display = 'block';
+                    break;
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('mailModal').style.display = 'none';
+        }
+
+        async function verifyCEOApproval(mailId) {
+            try {
+                const response = await fetch(`/api/mail/${mailId}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ verified: true, notes: 'CEO Agent approved work completion' })
+                });
+
+                if (response.ok) {
+                    alert('✓ Work approved by CEO Agent');
+                    closeModal();
+                    loadMails();
+                } else {
+                    alert('Error approving work');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function runAgentCycle() {
+            try {
+                const button = event.target;
+                button.disabled = true;
+                button.textContent = '🔄 Running...';
+
+                const response = await fetch('/api/agents/all-send-mails', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    alert('✓ Agent cycle completed successfully!');
+                    setTimeout(loadMails, 1000);
+                } else {
+                    alert('Error: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            } finally {
+                const button = event.target;
+                button.disabled = false;
+                button.textContent = '🚀 Run Agent Cycle';
+            }
+        }
+
+        async function clearAllMails() {
+            if (confirm('Are you sure you want to clear all mails? This cannot be undone.')) {
+                // Implement clear functionality if needed
+                alert('Clear functionality would delete all mails from the database.');
+            }
+        }
+
+        function displayError(message) {
+            const container = document.getElementById('agent-mails-container');
+            container.innerHTML = `
+                <div style="grid-column: 1 / -1;">
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <h3>Error</h3>
+                        <p>${message}</p>
+                        <button style="margin-top: 20px;" onclick="loadMails()">🔄 Retry</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getAgentEmoji(agentName) {
+            const emojis = {
+                'HR Agent': '👨‍💼',
+                'Finance Agent': '💰',
+                'Developer Agent': '🛠️',
+                'Marketing Agent': '📈',
+                'Operations Agent': '⚙️',
+                'Customer Support Agent': '🎧',
+                'Security & Fraud Agent': '🕵️',
+                'AI Learning Agent': '🧠'
+            };
+            return emojis[agentName] || '🤖';
+        }
+
+        function truncateText(text, length) {
+            return text.length > length ? text.substring(0, length) + '...' : text;
+        }
+
+        function capitalize(text) {
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+
+            return date.toLocaleDateString();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('mailModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

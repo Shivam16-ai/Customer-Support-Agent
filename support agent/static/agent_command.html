@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Command Center — SupportAI</title>
+  <meta name="description" content="CEO AI controls 8 department agents in real-time. Monitor business health, agent decisions, and live event streams." />
+  <link rel="stylesheet" href="/static/agent_command.css" />
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div class="page-wrapper">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/home" class="nav-brand">
+      <div class="nav-brand-icon">🤖</div>
+      <span class="nav-brand-text">SupportAI</span>
+    </a>
+    <div class="nav-links">
+      <a href="/home">🎫 Classify</a>
+      <a href="/learning-dashboard">🧠 Learning</a>
+      <a href="/metrics-view">📊 Metrics</a>
+      <a href="/how-it-works">📖 How It Works</a>
+      <a href="/agent-command" class="active">👑 Agent HQ</a>
+      <a href="/careers">💼 Careers</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <h1>👑 Agent Command Center</h1>
+    <p class="subtitle">CEO AI orchestrates 8 department agents — real-time business intelligence, delegation, and autonomous decision-making.</p>
+  </header>
+
+  <!-- CEO PANEL -->
+  <section class="ceo-panel" id="ceo-panel">
+    <div class="ceo-header">
+      <div class="ceo-identity">
+        <div class="ceo-avatar" id="ceo-avatar">👑</div>
+        <div>
+          <div class="ceo-title">CEO Agent — Master Controller</div>
+          <div class="ceo-subtitle" id="ceo-status-text">Ready to analyze business operations</div>
+        </div>
+      </div>
+      <div class="ceo-controls">
+        <div class="health-gauge-wrap">
+          <div>
+            <div class="health-label">Business Health</div>
+          </div>
+          <div class="health-gauge" id="health-gauge" title="Business Health Score">
+            <svg viewBox="0 0 80 80" width="80" height="80">
+              <circle class="gauge-bg" cx="40" cy="40" r="32"/>
+              <circle class="gauge-fill" id="gauge-fill" cx="40" cy="40" r="32"
+                stroke-dasharray="201" stroke-dashoffset="201" stroke="var(--accent-green)"/>
+            </svg>
+            <div class="health-gauge-value">
+              <span id="health-score-val">—</span>
+              <span>/100</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn-run-cycle" id="btn-run" onclick="runCEOCycle()">
+          <span id="btn-icon">⚡</span>
+          <span id="btn-text">Run CEO Analysis</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ceo-summary-box" id="ceo-summary">
+      Click <strong>Run CEO Analysis</strong> to start the autonomous business evaluation cycle. The CEO AI will gather data from all systems and delegate tasks to 8 department agents.
+      <span class="typing-cursor" id="typing-cursor" style="display:none"></span>
+    </div>
+
+    <div class="ceo-kpis">
+      <div class="ceo-kpi">
+        <div class="ceo-kpi-value" id="kpi-high" style="color:var(--priority-high)">—</div>
+        <div class="ceo-kpi-label">🔴 High Priority</div>
+      </div>
+      <div class="ceo-kpi">
+        <div class="ceo-kpi-value" id="kpi-med" style="color:var(--priority-medium)">—</div>
+        <div class="ceo-kpi-label">🟡 Medium Priority</div>
+      </div>
+      <div class="ceo-kpi">
+        <div class="ceo-kpi-value" id="kpi-low" style="color:var(--priority-low)">—</div>
+        <div class="ceo-kpi-label">🟢 Low Priority</div>
+      </div>
+      <div class="ceo-kpi">
+        <div class="ceo-kpi-value" id="kpi-agents">8</div>
+        <div class="ceo-kpi-label">🤖 Agents Active</div>
+      </div>
+      <div class="ceo-kpi">
+        <div class="ceo-kpi-value" id="kpi-cycles">0</div>
+        <div class="ceo-kpi-label">🔄 CEO Cycles</div>
+      </div>
+      <div class="ceo-kpi">
+        <div class="ceo-kpi-value" id="kpi-time" style="font-size:0.9rem">—</div>
+        <div class="ceo-kpi-label">🕐 Last Cycle</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- AGENTS GRID -->
+    <section class="agents-section">
+      <h2>🤖 Department Agents</h2>
+      <div class="agents-grid" id="agents-grid">
+        <!-- Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- LIVE EVENT STREAM -->
+      <div class="event-stream-panel">
+        <div class="panel-header">
+          <h3>📡 Live Event Stream</h3>
+          <span class="live-badge"><span class="live-dot"></span>Live</span>
+        </div>
+        <div class="event-list" id="event-list">
+          <div class="event-empty">No events yet. Run the CEO Analysis to start.</div>
+        </div>
+      </div>
+
+      <!-- DIRECTIVES PANEL -->
+      <div class="directive-panel">
+        <div class="panel-header">
+          <h3>📋 CEO Directives</h3>
+        </div>
+        <div class="directive-list" id="directive-list">
+          <div class="event-empty" style="padding:1rem">Awaiting CEO cycle…</div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- CYCLE INFO -->
+  <div class="cycle-info" id="cycle-info">Last cycle: never</div>
+
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/agent_command.js"></script>
+</body>
+</html>

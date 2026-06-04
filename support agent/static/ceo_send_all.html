@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEO - Send to All Agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
+  <style>
+    body { padding-top: 80px; background: var(--bg-dark); }
+    .ceo-header {
+      max-width: 900px; margin: 40px auto; padding: 0 40px;
+      text-align: center;
+    }
+    .ceo-title { font-family: 'Sora', sans-serif; font-size: 2.2rem; font-weight: 800; margin-bottom: 16px; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 50px;
+      background: rgba(46, 213, 115, 0.15); border: 1px solid rgba(46, 213, 115, 0.4);
+      font-size: 0.88rem; font-weight: 600;
+    }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); } 50% { opacity: 0.5; box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); } }
+    
+    .send-all-container {
+      max-width: 900px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .send-all-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 40px; backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+    .send-all-card h3 {
+      font-size: 1.3rem; font-weight: 700; margin-bottom: 24px;
+      color: var(--text);
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 0.88rem; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 10px;
+    }
+    .form-control {
+      width: 100%; padding: 14px 18px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.92rem; font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent1); box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15); }
+    textarea.form-control { min-height: 150px; resize: vertical; }
+    
+    .agent-list-preview {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+      margin-top: 20px; padding: 20px; background: rgba(255, 255, 255, 0.02);
+      border-radius: 14px; border: 1px solid var(--border);
+    }
+    .agent-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03); font-size: 0.85rem;
+    }
+    .agent-item span { color: var(--accent2); font-weight: 600; }
+    
+    .send-all-actions { display: flex; gap: 16px; margin-top: 24px; }
+    .btn-secondary {
+      padding: 12px 28px; border-radius: 14px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); cursor: pointer; font-size: 0.92rem; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent1); background: rgba(108, 99, 255, 0.1); }
+    
+    .send-all-btn {
+      flex: 1; padding: 14px 32px; border-radius: 14px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: all 0.2s;
+    }
+    .send-all-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(108, 99, 255, 0.4); }
+    .send-all-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+    
+    .loading-dots { display: flex; gap: 6px; }
+    .loading-dots span {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #fff; animation: bounce 0.8s ease-in-out infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    
+    .result-container {
+      margin-top: 24px; padding: 20px; border-radius: 14px; display: none;
+    }
+    .result-success { background: rgba(46, 213, 115, 0.15); border: 1px solid rgba(46, 213, 115, 0.4); }
+    .result-error { background: rgba(255, 71, 87, 0.15); border: 1px solid rgba(255, 71, 87, 0.4); }
+    .result-item {
+      padding: 10px; margin-bottom: 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.03);
+      font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;
+    }
+    .result-item.success { border-left: 3px solid #2ed573; }
+    .result-item.error { border-left: 3px solid var(--accent3); }
+    .check-icon { color: #2ed573; font-weight: bold; }
+    .cross-icon { color: var(--accent3); font-weight: bold; }
+    
+    @media (max-width: 768px) {
+      .send-all-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home"><span class="logo-icon">⚡</span><span class="logo-text">SupportAI</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/agents-dashboard">Agents</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="ceo-header">
+    <h1 class="ceo-title">👑 CEO Command Center</h1>
+    <p style="color: var(--text-muted);">Send emails to all 8 agents simultaneously</p>
+    <div class="live-badge" style="margin-top: 20px;">
+      <div class="live-dot"></div>
+      <span>Real-Time Broadcasting</span>
+    </div>
+  </div>
+
+  <div class="send-all-container">
+    <div class="send-all-card">
+      <h3>📧 Send Email to All Agents</h3>
+      
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" class="form-control" id="mailSubject" placeholder="Enter email subject..." />
+      </div>
+      
+      <div class="form-group">
+        <label>Message</label>
+        <textarea class="form-control" id="mailBody" placeholder="Enter your message to all agents..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Priority</label>
+        <select class="form-control" id="mailPriority">
+          <option value="High">High Priority - Immediate attention required</option>
+          <option value="Medium" selected>Medium Priority - Standard response time</option>
+          <option value="Low">Low Priority - Routine communication</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Recipients (8 Agents)</label>
+        <div class="agent-list-preview" id="agentList">
+          <!-- Agent list generated by JS -->
+        </div>
+      </div>
+      
+      <div class="send-all-actions">
+        <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
+        <button class="btn-secondary" onclick="window.location.href='/dashboard'">Back to Dashboard</button>
+        <button class="send-all-btn" id="sendAllBtn" onclick="sendToAllAgents()">
+          <span class="btn-text">📨 Send to All Agents</span>
+          <span class="btn-loading" style="display: none;">
+            <span class="loading-dots"><span></span><span></span><span></span></span>
+            Sending...
+          </span>
+        </button>
+      </div>
+      
+      <div class="result-container" id="resultContainer"></div>
+    </div>
+    
+    <div class="send-all-card">
+      <h3>📋 Quick Template</h3>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Click to use:</p>
+      <div class="template-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        <button class="btn-secondary" onclick="setTemplate('System Health Check', 'Please run a complete system health check and report back with the following:\n\n1. Current server status\n2. Database connections\n3. API performance\n4. Any issues found')">
+          📊 System Health Check
+        </button>
+        <button class="btn-secondary" onclick="setTemplate('Weekly Report', 'Generate a weekly report covering:\n\n1. All completed tasks\n2. Pending items\n3. Any blockers\n4. Next week priorities')">
+          📈 Weekly Report
+        </button>
+        <button class="btn-secondary" onclick="setTemplate('New Feature', 'Implement a new feature for customer support automation:\n\n1. Analyze current workflows\n2. Design the feature\n3. Deploy to staging\n4. Report progress daily')">
+          ⚡ New Feature
+        </button>
+        <button class="btn-secondary" onclick="setTemplate('Performance Review', 'Review all pending tickets and prioritize:\n\n1. Sort by priority\n2. Identify bottlenecks\n3. Assign to appropriate teams\n4. Report status')">
+          ⏱️ Performance Review
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io('http://127.0.0.1:5001', { reconnection: true });
+    
+    // Agent list
+    const agents = [
+      'CEO Agent',
+      'HR Agent',
+      'Finance Agent',
+      'Developer Agent',
+      'Marketing Agent',
+      'Operations Agent',
+      'Customer Support Agent',
+      'Security & Fraud Agent',
+      'AI Learning Agent'
+    ];
+
+    // Render agent list
+    const agentListEl = document.getElementById('agentList');
+    agentListEl.innerHTML = agents.map(agent => {
+      const emojiMap = {
+        'CEO Agent': '👑',
+        'HR Agent': '👨‍💼',
+        'Finance Agent': '💰',
+        'Developer Agent': '🛠️',
+        'Marketing Agent': '📈',
+        'Operations Agent': '⚙️',
+        'Customer Support Agent': '🎧',
+        'Security & Fraud Agent': '🕵️',
+        'AI Learning Agent': '🧠'
+      };
+      return `<div class="agent-item"><span>${emojiMap[agent]}</span> ${agent}</div>`;
+    }).join('');
+
+    // WebSocket events
+    socket.on('connect', () => {
+      console.log('Connected to CEO server');
+    });
+
+    socket.on('connect_error', (error) => {
+      console.error('Connection error:', error.message);
+    });
+
+    function clearForm() {
+      document.getElementById('mailSubject').value = '';
+      document.getElementById('mailBody').value = '';
+      document.getElementById('mailPriority').value = 'Medium';
+      document.getElementById('resultContainer').style.display = 'none';
+    }
+
+    function setTemplate(subject, body) {
+      document.getElementById('mailSubject').value = subject;
+      document.getElementById('mailBody').value = body;
+    }
+
+    function sendToAllAgents() {
+      const subject = document.getElementById('mailSubject').value.trim();
+      const body = document.getElementById('mailBody').value.trim();
+      const priority = document.getElementById('mailPriority').value;
+      
+      if (!subject || !body) {
+        alert('Please enter subject and message');
+        return;
+      }
+      
+      // Show loading
+      const btnText = document.querySelector('#sendAllBtn .btn-text');
+      const btnLoading = document.querySelector('#sendAllBtn .btn-loading');
+      btnText.style.display = 'none';
+      btnLoading.style.display = 'flex';
+      document.getElementById('sendAllBtn').disabled = true;
+      document.getElementById('resultContainer').style.display = 'none';
+      
+      const fullMessage = `[Subject: ${subject}]\n\n${body}`;
+      
+      // Send to all agents
+      let sentCount = 0;
+      let successCount = 0;
+      let errorCount = 0;
+      const results = [];
+      
+      const sendToAgent = (agentIndex) => {
+        if (agentIndex >= agents.length) {
+          // All done
+          showResults(results, successCount, errorCount);
+          return;
+        }
+        
+        const agent = agents[agentIndex];
+        
+        // Send via WebSocket
+        socket.emit('send_agent_command', {
+          target_agent: agent,
+          command: fullMessage,
+          priority: priority
+        });
+        
+        // Also send via REST API
+        fetch('/api/mail/send-command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            command: fullMessage,
+            target_agent: agent,
+            priority: priority
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          sentCount++;
+          if (data.status === 'success') {
+            successCount++;
+            results.push({ agent: agent, success: true, message: data.message });
+          } else {
+            errorCount++;
+            results.push({ agent: agent, success: false, message: data.message || 'Failed' });
+          }
+          sendToAgent(agentIndex + 1);
+        })
+        .catch(err => {
+          sentCount++;
+          errorCount++;
+          results.push({ agent: agent, success: false, message: err.message });
+          sendToAgent(agentIndex + 1);
+        });
+      };
+      
+      sendToAgent(0);
+    }
+
+    function showResults(results, successCount, errorCount) {
+      const resultContainer = document.getElementById('resultContainer');
+      const btnText = document.querySelector('#sendAllBtn .btn-text');
+      const btnLoading = document.querySelector('#sendAllBtn .btn-loading');
+      
+      resultContainer.className = `result-container ${errorCount === 0 ? 'result-success' : 'result-error'}`;
+      resultContainer.style.display = 'block';
+      resultContainer.innerHTML = `
+        <h3 style="margin-top: 0; color: ${errorCount === 0 ? '#2ed573' : '#ff4757'};">
+          ${errorCount === 0 ? '✅ All emails sent successfully!' : `⚠️ Sent to ${successCount} of ${successCount + errorCount} agents`}
+        </h3>
+        <div style="margin-top: 16px;">
+          ${results.map(result => `
+            <div class="result-item ${result.success ? 'success' : 'error'}">
+              <span>${result.agent}</span>
+              <span>${result.success ? '<span class="check-icon">✓</span>' : '<span class="cross-icon">✗</span>'} ${result.message}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      
+      btnText.style.display = 'flex';
+      btnLoading.style.display = 'none';
+      document.getElementById('sendAllBtn').disabled = false;
+      
+      // Auto-clear after 10 seconds
+      setTimeout(() => {
+        resultContainer.style.display = 'none';
+      }, 10000);
+    }
+  </script>
+</body>
+</html>

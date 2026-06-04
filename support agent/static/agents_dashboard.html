@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Mail System - Real-Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
+  <style>
+    body { padding-top: 80px; background: var(--bg-dark); }
+    .agents-header {
+      max-width: 1400px; margin: 40px auto; padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .agents-title { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; }
+    .agents-status {
+      display: flex; align-items: center; gap: 16px;
+      padding: 8px 16px; border-radius: 50px; background: rgba(46, 213, 115, 0.15);
+      border: 1px solid rgba(46, 213, 115, 0.4);
+    }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); } 50% { opacity: 0.5; box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); } }
+    .agents-actions a {
+      padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .agents-actions a:hover { border-color: var(--accent1); background: rgba(108, 99, 255, 0.1); }
+    
+    .agents-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px;
+      max-width: 1400px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .agent-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; backdrop-filter: blur(20px);
+      transition: all 0.3s; cursor: pointer;
+    }
+    .agent-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(108, 99, 255, 0.2); border-color: var(--accent1); }
+    .agent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .agent-name { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .agent-emoji { font-size: 2rem; }
+    
+    .agent-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .stat-item { background: rgba(255, 255, 255, 0.03); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+    .stat-value { font-size: 1.4rem; font-weight: 800; font-family: 'Sora', sans-serif; color: var(--accent2); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+    
+    .mail-list { max-height: 200px; overflow-y: auto; }
+    .mail-item {
+      padding: 12px; margin-bottom: 8px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02); border-left: 3px solid var(--accent1);
+      transition: all 0.2s; cursor: pointer;
+    }
+    .mail-item:hover { background: rgba(108, 99, 255, 0.1); transform: translateX(4px); }
+    .mail-item.high-priority { border-left-color: var(--accent3); }
+    .mail-item.received { border-left-color: var(--accent2); }
+    .mail-sender { font-weight: 600; color: #fff; display: block; margin-bottom: 4px; }
+    .mail-time { font-size: 0.7rem; color: var(--text-muted); float: right; }
+    .mail-subject { color: var(--accent2); font-size: 0.85rem; margin-top: 6px; }
+    .mail-body { color: var(--text-muted); font-size: 0.78rem; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    
+    .send-mail-btn {
+      margin-top: 24px; width: 100%; padding: 12px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; font-weight: 600; transition: transform 0.2s;
+    }
+    .send-mail-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3); }
+    
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 2000; background: rgba(5, 11, 24, 0.9);
+      display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px);
+    }
+    .modal-backdrop.active { display: flex; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-content {
+      background: #0d1526; border: 1px solid var(--border); border-radius: 24px;
+      width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto;
+      padding: 36px; position: relative; transform: translateY(30px); transition: transform 0.3s;
+    }
+    .modal-backdrop.active .modal-content { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      color: var(--text); font-size: 1.4rem; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .modal-close:hover { background: rgba(255, 107, 107, 0.2); transform: rotate(90deg); }
+    .modal-header { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .modal-emoji { font-size: 3rem; }
+    .modal-info h2 { font-size: 1.5rem; font-weight: 800; margin: 0; }
+    .modal-info p { color: var(--text-muted); margin: 6px 0 0; font-size: 0.9rem; }
+    
+    .agent-details { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+    .detail-section { background: rgba(255, 255, 255, 0.03); padding: 20px; border-radius: 16px; border: 1px solid var(--border); }
+    .detail-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .detail-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.88rem; }
+    .detail-value { color: var(--text); font-weight: 600; }
+    
+    .mail-detail-view { max-height: 400px; overflow-y: auto; }
+    .detail-mail-item {
+      padding: 16px; margin-bottom: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+    }
+    .detail-mail-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .detail-mail-sender { font-weight: 700; color: var(--accent2); }
+    .detail-mail-subject { font-size: 1rem; font-weight: 700; color: #fff; margin: 12px 0; }
+    .detail-mail-body { color: var(--text-muted); line-height: 1.6; white-space: pre-wrap; }
+    .detail-mail-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    
+    .send-mail-form { background: rgba(255, 255, 255, 0.03); padding: 24px; border-radius: 16px; border: 1px solid var(--border); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+    .form-control {
+      width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border); color: var(--text); font-size: 0.9rem; font-family: 'Inter', sans-serif;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent1); }
+    textarea.form-control { resize: vertical; min-height: 100px; }
+    .send-mail-actions { display: flex; gap: 12px; margin-top: 16px; }
+    .btn-secondary {
+      padding: 10px 24px; border-radius: 12px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); cursor: pointer; font-weight: 600; transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent1); background: rgba(108, 99, 255, 0.1); }
+    
+    @media (max-width: 768px) {
+      .agents-grid { grid-template-columns: 1fr; }
+      .agent-details { grid-template-columns: 1fr; }
+      .send-mail-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home"><span class="logo-icon">⚡</span><span class="logo-text">SupportAI</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/agents-dashboard" class="active">Agents</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="agents-header">
+    <h1 class="agents-title">🤝 Agent Mail System</h1>
+    <div class="agents-status">
+      <div class="live-dot"></div>
+      <span>Live Real-Time Updates</span>
+    </div>
+    <div class="agents-actions">
+      <a href="/ceo_send_all.html">📧 Send to All Agents</a>
+    </div>
+  </div>
+
+  <div class="agents-grid" id="agentsGrid">
+    <!-- Agent cards appear here -->
+  </div>
+
+  <!-- Email Modal -->
+  <div class="modal-backdrop" id="emailModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      
+      <div class="modal-header" id="modalHeader">
+        <!-- Dynamic content -->
+      </div>
+      
+      <div id="modalBody">
+        <!-- Agent details or mail detail view -->
+      </div>
+      
+      <div class="send-mail-form" id="sendMailForm" style="display: none;">
+        <h3 style="margin-top: 0; color: var(--text);">Send Email to Agent</h3>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" class="form-control" id="mailSubject" placeholder="Enter subject..." />
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea class="form-control" id="mailBody" placeholder="Enter your message..."></textarea>
+        </div>
+        <div class="send-mail-actions">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="send-mail-btn" onclick="sendMailToAgent()">Send Email</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io('http://127.0.0.1:5001', { reconnection: true });
+    let currentAgent = null;
+    let agentMails = {};
+
+    // Agent information
+    const agentInfo = {
+      'CEO Agent': { emoji: '👑', role: 'Chief Executive Officer', department: 'Executive', description: ' Oversees all departments and makes strategic decisions' },
+      'HR Agent': { emoji: '👨‍💼', role: 'Human Resources', department: 'Operations', description: 'Manages team performance and workload' },
+      'Finance Agent': { emoji: '💰', role: 'Finance & Accounting', department: 'Financial', description: 'Handles payments, refunds, and fraud detection' },
+      'Developer Agent': { emoji: '🛠️', role: 'Development Team', department: 'Technical', description: 'Resolves technical issues and maintains system health' },
+      'Marketing Agent': { emoji: '📈', role: 'Marketing Strategy', department: 'Marketing', description: 'Analyzes customer sentiment and runs campaigns' },
+      'Operations Agent': { emoji: '⚙️', role: 'Operations Manager', department: 'Operations', description: 'Optimizes workflows and tracks SLA performance' },
+      'Customer Support Agent': { emoji: '🎧', role: 'Support Team', department: 'Customer', description: 'Handles tickets and manages customer emotions' },
+      'Security & Fraud Agent': { emoji: '🕵️', role: 'Security Team', department: 'Security', description: 'Detects spam and prevents fraudulent activity' },
+      'AI Learning Agent': { emoji: '🧠', role: 'AI & ML', department: 'Technical', description: 'Retrains models and improves prediction accuracy' }
+    };
+
+    socket.on('connect', () => {
+      console.log('Connected to agents dashboard');
+      updateAllAgents();
+    });
+
+    // Update all agents when connected
+    function updateAllAgents() {
+      fetch('/api/agents/status')
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            const agents = Object.values(data.agents);
+            agents.forEach(agent => {
+              socket.emit('subscribe_agent_mail', { agent_name: agent.name });
+            });
+          }
+        })
+        .catch(err => console.error('Error fetching agents:', err));
+    }
+
+    socket.on('agent_mail_update', (data) => {
+      if (data.type === 'recent_mails') {
+        agentMails[data.agent] = data.mails;
+        updateAgentCard(data.agent, data.mails);
+        
+        // Update current modal if open
+        if (currentAgent === data.agent && document.getElementById('emailModal').style.display === 'flex') {
+          renderAgentMails(data.mails);
+        }
+      }
+    });
+
+    socket.on('command_sent', (data) => {
+      if (data.success) {
+        console.log('Command sent:', data.message);
+        // Refresh current agent's mail view
+        if (currentAgent) {
+          const agentCard = document.querySelector(`.agent-card[data-agent="${currentAgent}"]`);
+          if (agentCard) {
+            fetch(`/api/mail/sent?agent=${encodeURIComponent(currentAgent)}&limit=10`)
+              .then(res => res.json())
+              .then(data => {
+                if (data.status === 'success') {
+                  updateAgentCard(currentAgent, data.sent_mails);
+                }
+              });
+          }
+        }
+      }
+    });
+
+    function createAgentCard(agentName) {
+      const info = agentInfo[agentName] || { emoji: '🤖', role: 'Agent', department: 'Unknown', description: 'Support agent' };
+      
+      return `
+        <div class="agent-card" data-agent="${agentName}" onclick="openAgentModal('${agentName}')">
+          <div class="agent-header">
+            <div class="agent-name">
+              <span class="agent-emoji">${info.emoji}</span>
+              ${agentName}
+            </div>
+            <span class="agent-status status-green">ONLINE</span>
+          </div>
+          <div class="agent-stats">
+            <div class="stat-item">
+              <div class="stat-value" id="total-${agentName.replace(/\s+/g, '-')}">0</div>
+              <div class="stat-label">Total Mails</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="pending-${agentName.replace(/\s+/g, '-')}">0</div>
+              <div class="stat-label">Pending</div>
+            </div>
+          </div>
+          <div class="mail-list" id="mails-${agentName.replace(/\s+/g, '-')}">
+            <div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+              Loading...
+            </div>
+          </div>
+          <button class="send-mail-btn" onclick="event.stopPropagation(); openSendMailForm('${agentName}')">
+            📧 Send Email
+          </button>
+        </div>
+      `;
+    }
+
+    function updateAgentCard(agentName, mails) {
+      const agentCard = document.querySelector(`.agent-card[data-agent="${agentName}"]`);
+      if (!agentCard) {
+        document.getElementById('agentsGrid').insertAdjacentHTML('beforeend', createAgentCard(agentName));
+        return;
+      }
+      
+      // Update counts
+      document.getElementById(`total-${agentName.replace(/\s+/g, '-')}`).textContent = mails.length;
+      document.getElementById(`pending-${agentName.replace(/\s+/g, '-')}`).textContent = mails.filter(m => m.status === 'pending').length;
+      
+      // Update mail list
+      renderAgentMails(mails);
+    }
+
+    function renderAgentMails(mails) {
+      const agentMailsEl = document.getElementById(`mails-${currentAgent?.replace(/\s+/g, '-')}`);
+      if (!agentMailsEl) return;
+      
+      if (mails.length === 0) {
+        agentMailsEl.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">No recent emails</div>';
+      } else {
+        agentMailsEl.innerHTML = mails.slice(0, 10).map((mail, index) => `
+          <div class="mail-item ${mail.priority === 'High' ? 'high-priority' : ''}" onclick="viewMailDetails('${mail.mail_id}', '${mail.sender}', '${mail.subject}', '${mail.body.replace(/'/g, "\\'")}', '${mail.timestamp}')">
+            <span class="mail-sender">${mail.sender}</span>
+            <span class="mail-time">${new Date(mail.timestamp).toLocaleTimeString()}</span>
+            <div class="mail-subject">${mail.subject}</div>
+            <div class="mail-body">${mail.body.substring(0, 80)}...</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openAgentModal(agentName) {
+      currentAgent = agentName;
+      const info = agentInfo[agentName] || { emoji: '🤖', role: 'Agent' };
+      
+      document.getElementById('modalHeader').innerHTML = `
+        <span class="modal-emoji">${info.emoji}</span>
+        <div class="modal-info">
+          <h2>${agentName}</h2>
+          <p>${info.role} - ${info.department}</p>
+          <p style="color: var(--text-muted); margin-top: 8px;">${info.description}</p>
+        </div>
+      `;
+      
+      document.getElementById('modalBody').innerHTML = `
+        <div class="agent-details">
+          <div class="detail-section">
+            <div class="detail-title">Department</div>
+            <div class="detail-row"><span>Role:</span><span class="detail-value">${info.role}</span></div>
+            <div class="detail-row"><span>Department:</span><span class="detail-value">${info.department}</span></div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-title">Statistics</div>
+            <div class="detail-row"><span>Total Mails:</span><span class="detail-value" id="modalTotal">0</span></div>
+            <div class="detail-row"><span>Pending:</span><span class="detail-value" id="modalPending">0</span></div>
+            <div class="detail-row"><span>High Priority:</span><span class="detail-value" id="modalHighPriority">0</span></div>
+          </div>
+        </div>
+        <div class="mail-detail-view" id="modalMails">
+          <div style="padding: 20px; text-align: center; color: var(--text-muted);">Loading emails...</div>
+        </div>
+      `;
+      
+      // Show send mail button
+      document.getElementById('sendMailForm').style.display = 'none';
+      
+      // Show modal
+      document.getElementById('emailModal').classList.add('active');
+      
+      // Load agent data
+      fetch(`/api/mail/sent?agent=${encodeURIComponent(agentName)}&limit=50`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            const mails = data.sent_mails;
+            document.getElementById('modalTotal').textContent = mails.length;
+            document.getElementById('modalPending').textContent = mails.filter(m => m.status === 'pending').length;
+            document.getElementById('modalHighPriority').textContent = mails.filter(m => m.priority === 'High').length;
+            
+            renderModalMails(mails);
+          }
+        })
+        .catch(err => console.error('Error:', err));
+    }
+
+    function renderModalMails(mails) {
+      const modalMailsEl = document.getElementById('modalMails');
+      if (!modalMailsEl) return;
+      
+      if (mails.length === 0) {
+        modalMailsEl.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">No emails yet</div>';
+      } else {
+        modalMailsEl.innerHTML = mails.slice(0, 20).map((mail, index) => `
+          <div class="detail-mail-item" onclick="viewMailDetails('${mail.mail_id}', '${mail.sender}', '${mail.subject}', '${mail.body.replace(/'/g, "\\'")}', '${mail.timestamp}')">
+            <div class="detail-mail-header">
+              <span class="detail-mail-sender">${mail.sender}</span>
+              <span style="color: var(--text-muted); font-size: 0.8rem;">${new Date(mail.timestamp).toLocaleString()}</span>
+            </div>
+            <div class="detail-mail-subject">${mail.subject}</div>
+            <div class="detail-mail-body">${mail.body.substring(0, 150)}${mail.body.length > 150 ? '...' : ''}</div>
+            <div class="detail-mail-meta">
+              <span>Priority: ${mail.priority}</span> | 
+              <span>Status: ${mail.status}</span> | 
+              <span>Work Completed: ${mail.work_completed ? 'Yes' : 'No'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function viewMailDetails(mailId, sender, subject, body, timestamp) {
+      const modalMailsEl = document.getElementById('modalMails');
+      modalMailsEl.innerHTML = `
+        <div class="detail-mail-item">
+          <div class="detail-mail-header">
+            <span class="detail-mail-sender">From: ${sender}</span>
+            <span style="color: var(--text-muted);">${new Date(timestamp).toLocaleString()}</span>
+          </div>
+          <div class="detail-mail-subject">${subject}</div>
+          <div class="detail-mail-body">${body}</div>
+          <div class="detail-mail-meta">
+            <span>ID: ${mailId}</span> |
+            <span>Work Completed: ${document.querySelector('.detail-mail-item .detail-mail-meta').innerHTML.includes('Work Completed') ? document.querySelector('.detail-mail-item .detail-mail-meta').innerHTML.split('Work Completed: ')[1].includes('Yes') ? 'Yes' : 'No' : 'N/A'}</span>
+          </div>
+          <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+            <button class="send-mail-btn" onclick="openSendMailForm('${currentAgent}')">Reply to Email</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openSendMailForm(agentName) {
+      currentAgent = agentName;
+      document.getElementById('modalHeader').innerHTML = `
+        <div class="modal-info">
+          <h2>Send Email to ${agentName}</h2>
+          <p style="color: var(--text-muted);">CEO Agent can send commands and emails to all agents</p>
+        </div>
+      `;
+      document.getElementById('modalBody').style.display = 'none';
+      document.getElementById('sendMailForm').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('emailModal').classList.remove('active');
+      document.getElementById('modalBody').style.display = 'block';
+      document.getElementById('sendMailForm').style.display = 'none';
+      currentAgent = null;
+    }
+
+    function sendMailToAgent() {
+      const subject = document.getElementById('mailSubject').value.trim();
+      const body = document.getElementById('mailBody').value.trim();
+      
+      if (!subject || !body) {
+        alert('Please enter subject and message');
+        return;
+      }
+      
+      // Send via WebSocket
+      socket.emit('send_agent_command', {
+        target_agent: currentAgent,
+        command: `${subject}\n\n${body}`,
+        priority: 'Medium'
+      });
+      
+      // Also send via REST API
+      fetch('/api/mail/send-command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          command: `${subject}\n\n${body}`,
+          target_agent: currentAgent,
+          priority: 'Medium'
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          alert('Email sent successfully!');
+          document.getElementById('mailSubject').value = '';
+          document.getElementById('mailBody').value = '';
+          
+          // Refresh the view
+          fetch(`/api/mail/sent?agent=${encodeURIComponent(currentAgent)}&limit=50`)
+            .then(res => res.json())
+            .then(data => {
+              if (data.status === 'success') {
+                updateAgentCard(currentAgent, data.sent_mails);
+              }
+            });
+        }
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        alert('Failed to send email');
+      });
+    }
+
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('emailModal').classList.contains('active')) {
+        closeModal();
+      }
+    });
+
+    // Initial agent loading
+    const agents = Object.keys(agentInfo);
+    agents.forEach(agent => {
+      socket.emit('subscribe_agent_mail', { agent_name: agent });
+    });
+    
+    // Expose functions globally for onclick handlers
+    window.openAgentModal = openAgentModal;
+    window.closeModal = closeModal;
+    window.viewMailDetails = viewMailDetails;
+    window.sendMailToAgent = sendMailToAgent;
+  </script>
+</body>
+</html>

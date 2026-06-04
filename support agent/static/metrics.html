@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SupportAI System Metrics and Performance Dashboard." />
+  <title>Metrics - SupportAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <style>
+    body { padding-top: 80px; } /* offset for fixed navbar */
+    .metrics-section { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════ NAVIGATION ════════════════════ -->
+  <nav class="navbar" id="navbar" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home" aria-label="SupportAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span class="logo-text">SupportAI</span>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/how-it-works">How It Works</a></li>
+        <li><a href="/metrics-view" class="active">Metrics</a></li>
+        <li><a href="/careers">Careers</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════ METRICS ══════════════════════════ -->
+  <section class="metrics-section" id="metrics-section">
+    <div class="section-container">
+      <div class="section-tag">Live Stats</div>
+      <h2 class="section-title">System Metrics</h2>
+      <p class="section-subtitle">Real-time performance data from the live API.</p>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon">🎫</div>
+          <div class="metric-value" id="ticketsProcessed">—</div>
+          <div class="metric-label">Tickets Processed</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">⚡</div>
+          <div class="metric-value" id="avgLatency">—</div>
+          <div class="metric-label">Avg Latency (ms)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🧠</div>
+          <div class="metric-value">2</div>
+          <div class="metric-label">ML Models Active</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🔗</div>
+          <div class="metric-value">4</div>
+          <div class="metric-label">Teams Connected</div>
+        </div>
+      </div>
+
+      <button id="refreshMetrics" class="refresh-btn">
+        🔄 Refresh Metrics
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">⚡</span>
+        <strong>SupportAI</strong>
+      </div>
+      <p class="footer-tagline">Intelligent ticket routing — powered by Machine Learning &amp; FastAPI.</p>
+      <div class="footer-links">
+        <a href="/home">Classify</a>
+        <a href="/how-it-works">How It Works</a>
+        <a href="/metrics-view">Metrics</a>
+        <a href="/careers">Careers</a>
+      </div>
+      <p class="footer-copy">© 2026 SupportAI. Built with ❤️ and ML.</p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js?v=5"></script>
+</body>
+</html>

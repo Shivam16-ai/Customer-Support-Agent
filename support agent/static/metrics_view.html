@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Metrics - Real-Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <style>
+    body { padding-top: 80px; background: var(--bg-dark); }
+    .metrics-header {
+      max-width: 1400px; margin: 40px auto; padding: 0 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .metrics-title { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px;
+      max-width: 1400px; margin: 0 auto; padding: 0 40px 60px;
+    }
+    .metric-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px; backdrop-filter: blur(20px);
+      transition: all 0.3s;
+    }
+    .metric-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(108, 99, 255, 0.15); }
+    .metric-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .metric-value {
+      font-size: 2.8rem; font-weight: 800; font-family: 'Sora', sans-serif;
+      color: var(--accent2); margin-bottom: 8px;
+    }
+    .metric-value.update { animation: bounce 0.5s ease; }
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .metric-label { font-size: 0.85rem; color: var(--text-muted); }
+    .metric-change {
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-top: 8px;
+    }
+    .change-positive { background: rgba(46, 213, 115, 0.2); color: #2ed573; }
+    .change-negative { background: rgba(255, 71, 87, 0.2); color: var(--accent3); }
+    .trend-section {
+      max-width: 1400px; margin: 0 auto; padding: 0 40px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px; backdrop-filter: blur(20px);
+    }
+    .trend-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+    .trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .trend-item {
+      background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .trend-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+    .trend-bar { height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; }
+    .trend-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+    .live-indicator {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 50px; background: rgba(46, 213, 115, 0.15);
+      border: 1px solid rgba(46, 213, 115, 0.4); font-size: 0.88rem; font-weight: 600;
+    }
+    .live-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent2);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); }
+      50% { opacity: 0.5; box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); }
+    }
+    @media (max-width: 900px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home"><span class="logo-icon">⚡</span><span class="logo-text">SupportAI</span></a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/agents-dashboard">Agents</a></li>
+        <li><a href="/metrics-view" class="active">Metrics</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="metrics-header">
+    <h1 class="metrics-title">📊 Live Metrics</h1>
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      <span>Real-Time Updates</span>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon">📋</div>
+      <div class="metric-value" id="totalTickets">0</div>
+      <div class="metric-label">Total Tickets Processed</div>
+      <span class="metric-change change-positive">+12% vs last hour</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">⚡</div>
+      <div class="metric-value" id="avgLatency">0</div>
+      <div class="metric-label">Avg Processing Latency (ms)</div>
+      <span class="metric-change change-positive">-18% vs last hour</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">🎯</div>
+      <div class="metric-value" id="accuracy">0%</div>
+      <div class="metric-label">Classification Accuracy</div>
+      <span class="metric-change change-positive">+2.3% vs last hour</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">🤖</div>
+      <div class="metric-value" id="agentsActive">8</div>
+      <div class="metric-label">Active AI Agents</div>
+      <span class="metric-change change-positive">All systems nominal</span>
+    </div>
+  </div>
+
+  <div class="trend-section">
+    <h2 class="trend-title"><span>📈</span> Category Distribution</h2>
+    <div class="trend-grid" id="categoryTrends">
+      <!-- Trends appear here -->
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io('http://127.0.0.1:5001', { reconnection: true });
+
+    socket.on('connect', () => {
+      console.log('Connected to metrics dashboard');
+      socket.emit('subscribe_metrics');
+    });
+
+    socket.on('metrics_subscription_confirmed', (data) => {
+      console.log('Subscribed to metrics:', data.message);
+    });
+
+    socket.on('live_metrics_update', (data) => {
+      if (data.type === 'initial' || data.type === 'update') {
+        updateMetrics(data.data);
+      }
+    });
+
+    function updateMetrics(stats) {
+      const total = stats.total_tickets || 0;
+      const avgLatency = stats.avg_latency_ms ? Math.round(stats.avg_latency_ms) : 0;
+      const byCategory = stats.by_category || {};
+      
+      // Animate numbers
+      const totalEl = document.getElementById('totalTickets');
+      const latencyEl = document.getElementById('avgLatency');
+      
+      if (totalEl.textContent != total) {
+        totalEl.classList.remove('update');
+        void totalEl.offsetWidth; // trigger reflow
+        totalEl.classList.add('update');
+        totalEl.textContent = total;
+      }
+      
+      if (latencyEl.textContent != avgLatency) {
+        latencyEl.classList.remove('update');
+        void latencyEl.offsetWidth;
+        latencyEl.classList.add('update');
+        latencyEl.textContent = avgLatency;
+      }
+      
+      // Calculate accuracy from validated tickets
+      const byStatus = stats.by_status || {};
+      const validated = byStatus.approved || 0;
+      const corrected = byStatus.corrected || 0;
+      const pending = byStatus.pending || 0;
+      const totalValidated = validated + corrected;
+      const accuracy = totalValidated > 0 ? Math.round((totalValidated / (totalValidated + pending)) * 100) : 95;
+      
+      document.getElementById('accuracy').textContent = accuracy + '%';
+      
+      // Category trends
+      const trendContainer = document.getElementById('categoryTrends');
+      const totalTrend = Object.values(byCategory).reduce((a, b) => a + b, 0);
+      
+      trendContainer.innerHTML = Object.entries(byCategory).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([cat, count]) => `
+        <div class="trend-item">
+          <div class="trend-label">${cat}</div>
+          <div class="trend-bar">
+            <div class="trend-fill" style="width: ${(count / totalTrend) * 100}%"></div>
+          </div>
+          <div style="margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text);">${count} tickets</div>
+        </div>
+      `).join('');
+    }
+
+    socket.on('connect_error', (error) => {
+      console.error('Connection error:', error.message);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learn how SupportAI intelligently routes customer support tickets." />
+  <title>How It Works - SupportAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <style>
+    body { padding-top: 80px; } /* offset for fixed navbar */
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════ NAVIGATION ════════════════════ -->
+  <nav class="navbar" id="navbar" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="nav-logo" href="/home" aria-label="SupportAI home">
+        <span class="logo-icon" aria-hidden="true">⚡</span>
+        <span class="logo-text">SupportAI</span>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href="/home">Classify</a></li>
+        <li><a href="/how-it-works" class="active">How It Works</a></li>
+        <li><a href="/metrics-view">Metrics</a></li>
+        <li><a href="/careers">Careers</a></li>
+      </ul>
+      <a href="/home" class="nav-cta" id="nav-get-started">Get Started</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════ FEATURE STRIP ══════════════════════════ -->
+  <section class="feature-strip" style="margin-top:40px;">
+    <div class="strip-inner">
+      <div class="strip-item">
+        <span class="strip-icon">🧠</span>
+        <span>ML-Powered Classification</span>
+      </div>
+      <div class="strip-divider">·</div>
+      <div class="strip-item">
+        <span class="strip-icon">⚡</span>
+        <span>Sub-100ms Routing</span>
+      </div>
+      <div class="strip-divider">·</div>
+      <div class="strip-item">
+        <span class="strip-icon">🎯</span>
+        <span>Smart Priority Detection</span>
+      </div>
+      <div class="strip-divider">·</div>
+      <div class="strip-item">
+        <span class="strip-icon">🔒</span>
+        <span>Enterprise-Grade Reliability</span>
+      </div>
+      <div class="strip-divider">·</div>
+      <div class="strip-item">
+        <span class="strip-icon">📊</span>
+        <span>Real-Time Metrics Dashboard</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ HOW IT WORKS ══════════════════════════ -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="section-container">
+      <div class="section-tag">The Process</div>
+      <h2 class="section-title">How SupportAI Works</h2>
+      <p class="section-subtitle">Three intelligent steps turn a raw ticket into a routed, prioritized task in under a second.</p>
+
+      <div class="steps-grid">
+        <div class="step-card" style="--delay:0s">
+          <div class="step-number">01</div>
+          <div class="step-icon-wrap"><span>📝</span></div>
+          <h3>Submit Ticket</h3>
+          <p>A customer or agent writes a support ticket describing their issue in natural language.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card" style="--delay:0.15s">
+          <div class="step-number">02</div>
+          <div class="step-icon-wrap"><span>🤖</span></div>
+          <h3>AI Analysis</h3>
+          <p>Our ML models instantly classify the ticket category and assess the urgency / priority level.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card" style="--delay:0.3s">
+          <div class="step-number">03</div>
+          <div class="step-icon-wrap"><span>🚀</span></div>
+          <h3>Smart Routing</h3>
+          <p>The ticket is automatically assigned to the best-fit team — Tech, Billing, Account, or Sales.</p>
+        </div>
+      </div>
+
+      <div class="ai-image-wrap">
+        <div class="ai-image-label">AI Routing Visualization</div>
+        <img src="/static/ai_routing.png" alt="AI Neural Network Routing Diagram" class="ai-routing-img" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">⚡</span>
+        <strong>SupportAI</strong>
+      </div>
+      <p class="footer-tagline">Intelligent ticket routing — powered by Machine Learning &amp; FastAPI.</p>
+      <div class="footer-links">
+        <a href="/home">Classify</a>
+        <a href="/how-it-works">How It Works</a>
+        <a href="/metrics-view">Metrics</a>
+        <a href="/careers">Careers</a>
+      </div>
+      <p class="footer-copy">© 2026 SupportAI. Built with ❤️ and ML.</p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js?v=5"></script>
+</body>
+</html>

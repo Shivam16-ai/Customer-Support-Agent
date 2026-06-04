@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sign in to SupportAI – AI-Powered Ticket Routing Platform" />
+  <title>SupportAI – Sign In / Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/login.css?v=2" />
+</head>
+<body>
+
+  <!-- ── PARTICLE CANVAS ── -->
+  <canvas id="particleCanvas"></canvas>
+
+  <div class="login-wrapper">
+
+    <!-- ════════ LEFT PANEL ════════ -->
+    <div class="left-panel">
+      <div class="left-inner">
+
+        <!-- Logo -->
+        <a class="brand" href="#">
+          <span class="brand-icon">⚡</span>
+          <span class="brand-name">SupportAI</span>
+        </a>
+
+        <!-- Illustration -->
+        <div class="illustration-wrap">
+          <div class="illustration-glow"></div>
+          <img src="/static/login_illustration.png" alt="SupportAI AI Assistant" class="illustration-img" id="mascot" />
+          <div class="illustration-ring ring-a"></div>
+          <div class="illustration-ring ring-b"></div>
+        </div>
+
+        <!-- Left copy -->
+        <div class="left-copy">
+          <h1 class="left-title">Welcome Back<span class="dot">.</span></h1>
+          <p class="left-sub">Sign in to manage tickets, track metrics, and let the AI do the heavy lifting.</p>
+
+          <div class="left-stats">
+            <div class="ls-item">
+              <span class="ls-num" data-target="99">0</span><span>%</span>
+              <div class="ls-label">AI Accuracy</div>
+            </div>
+            <div class="ls-divider"></div>
+            <div class="ls-item">
+              <span class="ls-num" data-target="50">0</span><span>ms</span>
+              <div class="ls-label">Avg Latency</div>
+            </div>
+            <div class="ls-divider"></div>
+            <div class="ls-item">
+              <span class="ls-num" data-target="4">0</span><span>+</span>
+              <div class="ls-label">Teams</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════ RIGHT PANEL ════════ -->
+    <div class="right-panel">
+      <div class="form-card" id="formCard">
+
+        <!-- Header with tabs -->
+        <div class="form-header">
+          <div class="form-header-title">
+            <h2 id="formTitle">Sign in to your account</h2>
+            <p id="formSubtitle">Enter your credentials to access the dashboard</p>
+          </div>
+          
+          <!-- Form type tabs (Sign In / Register) -->
+          <div class="form-mode-tabs">
+            <button class="form-mode-tab active" data-mode="signin" id="tabSignIn">
+              <span>🔓</span> Sign In
+            </button>
+            <button class="form-mode-tab" data-mode="register" id="tabRegister">
+              <span>✍️</span> Register
+            </button>
+          </div>
+        </div>
+
+        <!-- Role tabs (for Sign In mode) -->
+        <div class="role-tabs signin-only" id="roleTabs">
+          <button class="role-tab active" data-role="admin" id="tabAdmin">
+            <span>🛡️</span> Admin
+          </button>
+          <button class="role-tab" data-role="agent" id="tabAgent">
+            <span>🎧</span> Support Agent
+          </button>
+        </div>
+
+        <!-- Demo credentials hint (for Sign In mode) -->
+        <div class="demo-hint signin-only" id="demoHint">
+          <span class="hint-icon">💡</span>
+          <div>
+            <strong id="demoRole">Admin demo:</strong>
+            <code id="demoEmail">admin@supportai.io</code> /
+            <code id="demoPass">admin123</code>
+          </div>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="loginForm" class="form-mode-content" data-mode="signin" novalidate>
+
+          <!-- Email -->
+          <div class="field-wrap" id="emailWrap">
+            <label for="loginEmail">Email Address</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>
+                </svg>
+              </span>
+              <input type="email" id="loginEmail" placeholder="you@supportai.io" autocomplete="email" />
+              <span class="field-status" id="emailStatus"></span>
+            </div>
+            <span class="field-error" id="emailError"></span>
+          </div>
+
+          <!-- Password -->
+          <div class="field-wrap" id="passwordWrap">
+            <label for="loginPassword">Password</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
+              <button type="button" class="toggle-pass" id="togglePass" aria-label="Show password">
+                <svg id="eyeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <span class="field-error" id="passwordError"></span>
+          </div>
+
+          <!-- Remember + Forgot -->
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe" />
+              <span class="checkbox-custom"></span>
+              Remember me
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <!-- Login error -->
+          <div class="login-error" id="loginError" style="display:none;"></div>
+
+          <!-- Submit -->
+          <button type="submit" class="login-btn" id="loginBtn">
+            <span class="btn-text">Sign In</span>
+            <span class="btn-loading" style="display:none;">
+              <span class="spinner-ring"></span>
+              Signing in…
+            </span>
+          </button>
+
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" class="form-mode-content" data-mode="register" novalidate style="display:none;">
+
+          <!-- Name -->
+          <div class="field-wrap" id="nameWrap">
+            <label for="registerName">Full Name</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input type="text" id="registerName" placeholder="John Doe" />
+              <span class="field-status" id="nameStatus"></span>
+            </div>
+            <span class="field-error" id="nameError"></span>
+          </div>
+
+          <!-- Email -->
+          <div class="field-wrap" id="regEmailWrap">
+            <label for="registerEmail">Email Address</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>
+                </svg>
+              </span>
+              <input type="email" id="registerEmail" placeholder="you@supportai.io" autocomplete="email" />
+              <span class="field-status" id="regEmailStatus"></span>
+            </div>
+            <span class="field-error" id="regEmailError"></span>
+          </div>
+
+          <!-- Password -->
+          <div class="field-wrap" id="regPasswordWrap">
+            <label for="registerPassword">Password (min 6 characters)</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input type="password" id="registerPassword" placeholder="••••••••" />
+              <button type="button" class="toggle-pass" id="toggleRegPass" aria-label="Show password">
+                <svg id="regEyeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <span class="field-error" id="regPasswordError"></span>
+          </div>
+
+          <!-- Role selection for registration -->
+          <div class="field-wrap">
+            <label>User Role</label>
+            <div class="role-select-group">
+              <label class="radio-option">
+                <input type="radio" name="registerRole" value="agent" checked />
+                <span class="radio-custom"></span>
+                <span>Support Agent</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="registerRole" value="admin" />
+                <span class="radio-custom"></span>
+                <span>Admin</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Register error -->
+          <div class="register-error" id="registerError" style="display:none;"></div>
+
+          <!-- Submit -->
+          <button type="submit" class="login-btn" id="registerBtn">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-loading" style="display:none;">
+              <span class="spinner-ring"></span>
+              Creating…
+            </span>
+          </button>
+
+        </form>
+
+        <!-- Footer note -->
+        <p class="form-footer" id="formFooter">
+          <span id="footerText">New to SupportAI?</span>
+          <a href="#" id="footerLink">Create an account →</a>
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/static/login.js?v=2"></script>
+</body>
+</html>
